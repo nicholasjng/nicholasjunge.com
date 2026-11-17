@@ -450,3 +450,18 @@ html.light .shiki span {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+.prose .katex-display {
+	overflow-x: auto;
+	padding-block: 0.4em;
+}
+
+.prose .katex svg {
+	max-width: none;
+	height: inherit;
+}
+
+.prose .contents summary {
+	cursor: pointer;
+	font-weight: 600;
+}

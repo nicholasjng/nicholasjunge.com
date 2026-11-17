@@ -4,6 +4,7 @@
 	import '@fontsource-variable/jetbrains-mono/wght.css';
 	import './var.css';
 	import './reset.css';
+	import 'katex/dist/katex.min.css';
 	import './global.css';
 	import Header from '#lib/components/Header.svelte';
 	import Footer from '#lib/components/Footer.svelte';

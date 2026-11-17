@@ -1,3 +1,5 @@
+import rehypeKatex from 'rehype-katex';
+import { remarkEquations, rehypeSections } from './article';
 import rehypeShiki from '@shikijs/rehype';
 import {
 	transformerMetaHighlight,
@@ -33,6 +35,8 @@ const processor = unified()
 	.use(remarkMath)
 	// Before the code highlighter, which does not know a language called "math".
 	.use(remarkRenderMath)
+	.use(remarkMath)
+	.use(remarkEquations)
 	// Before smartypants, which would turn the "--" of an attribution into a dash.
 	.use(remarkAdmonitions)
 	.use(remarkQuotes)
@@ -42,6 +46,9 @@ const processor = unified()
 	.use(remarkRehype, { allowDangerousHtml: true })
 	// Before rehype-raw, which rebuilds the tree and drops the fence metadata
 	// (such as {2,4-5}) that the highlighter reads.
+	.use(rehypeRaw)
+	.use(rehypeSections)
+	.use(rehypeKatex, { trust: false })
 	.use(rehypeShiki, {
 		themes: { light: 'github-light', dark: 'nord' },
 		// Emit both themes as CSS variables; global.css picks one per color scheme.
@@ -99,5 +106,7 @@ export async function renderMarkdown(source: string): Promise<RenderedMarkdown> 
 	const file = splitFrontmatter(source);
 	const frontmatter = (file.data.matter ?? {}) as Record<string, unknown>;
 	const html = String(await processor.process(file));
+	const failure = file.messages.find((message) => message.source === 'rehype-katex');
+	if (failure) throw new Error(failure.toString(), { cause: failure.cause });
 	return { frontmatter, html };
 }

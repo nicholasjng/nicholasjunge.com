@@ -121,3 +121,40 @@ describe('renderMarkdown', () => {
 		await expect(renderMarkdown('```not-a-language\nx\n```\n')).rejects.toThrow();
 	});
 });
+
+describe('articles', () => {
+	it('keeps primes, subscripts and escaped prices intact', async () => {
+		const { html } = await renderMarkdown(String.raw`$f''(x_i)$ costs \$5 or \$10.`);
+		expect(html).toContain("f''(x_i)");
+		expect(html).toContain('costs $5 or $10.');
+		expect(html).toContain('<math');
+	});
+	it('renders matrices and aligned equations inside alerts', async () => {
+		const { html } = await renderMarkdown(String.raw`> [!NOTE]
+>
+> $$
+> \begin{aligned} A &= \begin{pmatrix}1&2\\3&4\end{pmatrix} \\ B &= A^2 \end{aligned}
+> $$`);
+		expect(html).toContain('katex-display');
+		expect(html).toContain('admonition-note');
+	});
+	it('numbers equations and resolves forward references', async () => {
+		const { html } = await renderMarkdown(String.raw`See [](#eq-mean).
+
+$$
+x = 1 \label{mean}
+$$`);
+		expect(html).toContain('href="#eq-mean">(1)</a>');
+		expect(html).toContain('id="eq-mean"');
+		expect(html).toContain('katex-display');
+	});
+	it('rejects invalid math and dangling references', async () => {
+		await expect(renderMarkdown('$\\frac{1}{$')).rejects.toThrow('KaTeX');
+		await expect(renderMarkdown('[](#eq-missing)')).rejects.toThrow('Unknown equation');
+	});
+	it('links unique section headings in longer articles', async () => {
+		const { html } = await renderMarkdown('## A\n\n## A\n\n## B');
+		expect(html).toContain('href="#section-a-1"');
+		expect(html).toContain('id="section-a-1"');
+	});
+});

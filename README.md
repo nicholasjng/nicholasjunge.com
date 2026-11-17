@@ -94,6 +94,28 @@ Every heading gets an `id` made from its text and a link that shows on hover, so
 
 `src/notes/markup-reference.md` is a draft that shows all of the above. Open `/notes/markup-reference` on the dev server to check styles.
 
+### Mathematics and navigation
+
+Use `$f''(x)$` for inline math and escape literal dollar signs as `\$`.
+Put display delimiters on their own lines. KaTeX renders the equations during the build.
+
+```md
+For observations $x_1,\ldots,x_n$, the sample mean is
+
+$$
+\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i \label{mean}
+$$
+
+See equation [](#eq-mean).
+```
+
+Only labeled displays receive numbers. Use letters, digits, underscores and hyphens
+in labels. An empty link prints the equation number, and `[the mean](#eq-mean)`
+uses your own text. Duplicate labels and missing equation targets fail the build.
+
+Headings get anchors such as `#section-sample-mean` for `## Sample mean`.
+Three or more second-level headings add a collapsible table of contents.
+
 ## Public CV
 
 The website CV source is `cv/cv_public.typ`; its layout is in `cv/cv-style.typ`. Rebuilding requires Typst and the Georgia font (including bold and italic variants), which is not bundled in this repository. Last verified with Typst 0.15.1 on macOS.
