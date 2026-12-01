@@ -6,7 +6,7 @@
 
 	let { data }: { data: PageData } = $props();
 
-	const { content: Note, metadata } = $derived(data);
+	const { html, metadata } = $derived(data);
 </script>
 
 <Seo
@@ -39,7 +39,9 @@
 	</header>
 
 	<div class="prose">
-		<Note />
+		<!-- Rendered at build time from this repository's own Markdown. -->
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+		{@html html}
 	</div>
 </article>
 

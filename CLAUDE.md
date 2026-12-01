@@ -2,7 +2,7 @@
 
 - **Language**: TypeScript
 - **Package Manager**: npm
-- **Add-ons**: prettier, eslint, vitest, tailwindcss, mcp, mdsvex
+- **Add-ons**: prettier, eslint, vitest, mcp
 
 ---
 

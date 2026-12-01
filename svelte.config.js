@@ -1,7 +1,4 @@
-import { mdsvex, escapeSvelte } from 'mdsvex';
-import remarkGfm from 'remark-gfm';
 import adapter from '@sveltejs/adapter-static';
-import { createHighlighter } from 'shiki';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -10,26 +7,6 @@ import { createHash } from 'node:crypto';
 const appHtml = readFileSync(new URL('./src/app.html', import.meta.url), 'utf8');
 const themeScript = appHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
 const themeScriptHash = `sha256-${createHash('sha256').update(themeScript).digest('base64')}`;
-
-const highlighter = await createHighlighter({
-	themes: ['nord', 'github-light'],
-	langs: [
-		'python',
-		'typescript',
-		'javascript',
-		'bash',
-		'json',
-		'css',
-		'html',
-		'svelte',
-		'rust',
-		'c',
-		'cpp',
-		'cmake',
-		'toml',
-		'yaml'
-	]
-});
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -60,26 +37,7 @@ const config = {
 			// unreachable by the crawler — warn instead of failing the build.
 			handleUnseenRoutes: 'warn'
 		}
-	},
-	preprocess: [
-		mdsvex({
-			extensions: ['.svx', '.md'],
-			remarkPlugins: [remarkGfm],
-			highlight: {
-				highlighter: (code, lang = 'text') => {
-					const html = escapeSvelte(
-						highlighter.codeToHtml(code, {
-							lang,
-							themes: { light: 'github-light', dark: 'nord' },
-							defaultColor: false
-						})
-					);
-					return `{@html \`${html}\`}`;
-				}
-			}
-		})
-	],
-	extensions: ['.svelte', '.svx', '.md']
+	}
 };
 
 export default config;

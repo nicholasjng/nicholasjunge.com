@@ -1,12 +1,13 @@
-import { getNotes, normalizeTag } from '$lib/utils/notes';
-import { getPhotography } from '$lib/utils/photography';
+import { getNotes, getPhotography } from '$lib/content/collections.server';
+import { normalizeTag } from '$lib/utils/notes';
 
 const SITE = 'https://nicholasjunge.com';
 
 export const prerender = true;
 
 export async function GET() {
-	const [notes, photography] = await Promise.all([getNotes(), getPhotography()]);
+	const notes = getNotes();
+	const photography = getPhotography();
 
 	const tags = new Set<string>();
 	for (const n of notes) n.metadata.tags?.forEach((t) => tags.add(normalizeTag(t)));
