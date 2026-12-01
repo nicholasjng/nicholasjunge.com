@@ -80,6 +80,8 @@
 
 	.tags a {
 		font-family: var(--font-family-tags);
+		/* Keep "#c++" from being joined into a ligature. */
+		font-variant-ligatures: none;
 		font-size: var(--font-size-l);
 		color: var(--color-fg-3);
 	}

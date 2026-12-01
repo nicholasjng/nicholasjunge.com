@@ -58,6 +58,13 @@ body {
 	font-weight: 700;
 }
 
+/* JetBrains Mono would otherwise join "!=" or "->" into a single glyph. Code
+   should show the characters that were typed. */
+code,
+pre {
+	font-variant-ligatures: none;
+}
+
 .prose code {
 	color: var(--color-orange-400);
 	font-family: var(--font-family-code);

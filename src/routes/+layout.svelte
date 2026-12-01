@@ -1,4 +1,7 @@
 <script lang="ts">
+	import '@fontsource-variable/inter/wght.css';
+	import '@fontsource-variable/inter/wght-italic.css';
+	import '@fontsource-variable/jetbrains-mono/wght.css';
 	import './var.css';
 	import './reset.css';
 	import './global.css';
