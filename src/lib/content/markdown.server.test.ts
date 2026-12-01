@@ -74,6 +74,49 @@ describe('renderMarkdown', () => {
 		expect(html).toContain('<code>it\'s "code"</code>');
 	});
 
+	it('marks lines named in the fence or by a comment', async () => {
+		const { html } = await renderMarkdown(
+			[
+				'```python {1}',
+				'a = 1',
+				'b = 2  # [!code highlight]',
+				'c = 3  # [!code --]',
+				'd = 4  # [!code ++]',
+				'e = 5',
+				'```'
+			].join('\n')
+		);
+		const classes = [...html.matchAll(/<span class="(line[^"]*)"/g)].map((match) => match[1]);
+
+		expect(classes).toEqual([
+			'line highlighted',
+			'line highlighted',
+			'line diff remove',
+			'line diff add',
+			'line'
+		]);
+		expect(textOf(html)).not.toContain('[!code');
+	});
+
+	it('wraps code blocks for the copy button', async () => {
+		const { html } = await renderMarkdown('```python\nx = 1\n```\n');
+
+		expect(html).toMatch(/<div class="code-block"><pre class="shiki[^>]*>.*<\/pre><\/div>/s);
+	});
+
+	it('gives headings an id and a permalink', async () => {
+		const { html } = await renderMarkdown(
+			'## Getting `started`, quickly\n\nText[^1].\n\n[^1]: Note.'
+		);
+
+		expect(html).toContain('<h2 id="getting-started-quickly">');
+		expect(html).toContain(
+			'<a class="heading-anchor" aria-label="Link to section: Getting started, quickly" href="#getting-started-quickly">#</a></h2>'
+		);
+		// The hidden heading of the footnote section gets no link.
+		expect(html.match(/heading-anchor/g)).toHaveLength(1);
+	});
+
 	it('rejects a code fence with an unknown language', async () => {
 		await expect(renderMarkdown('```not-a-language\nx\n```\n')).rejects.toThrow();
 	});

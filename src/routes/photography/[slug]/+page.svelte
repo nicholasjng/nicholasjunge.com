@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PostHeader from '#lib/components/PostHeader.svelte';
+	import Prose from '#lib/components/Prose.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import type { PageData } from './$types';
 
@@ -32,11 +33,7 @@
 		flush={Boolean(metadata.cover)}
 	/>
 
-	<div class="prose prose--wide-img">
-		<!-- Rendered at build time from this repository's own Markdown. -->
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		{@html html}
-	</div>
+	<Prose {html} wideImages />
 </article>
 
 <style>

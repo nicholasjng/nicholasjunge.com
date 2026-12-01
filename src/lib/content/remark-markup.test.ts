@@ -108,7 +108,7 @@ describe('captions', () => {
 		const html = await render('```python title="demo.py"', 'print("hi")', '```');
 
 		expect(html).toMatch(
-			/<figure class="code-listing"><figcaption>demo\.py<\/figcaption>\s*<pre class="shiki/
+			/<figure class="code-listing"><figcaption>demo\.py<\/figcaption><div class="code-block"><pre class="shiki/
 		);
 	});
 
@@ -116,5 +116,33 @@ describe('captions', () => {
 		const html = await render('```python', 'print("hi")', '```');
 
 		expect(html).not.toContain('<figure');
+	});
+});
+
+describe('math', () => {
+	it('typesets inline math without client-side JavaScript', async () => {
+		const html = await render('Euler: $e^{i\\pi} + 1 = 0$.');
+
+		expect(html).toContain('<span class="katex">');
+		expect(html).toContain('<math');
+		expect(html).not.toContain('math-display');
+	});
+
+	it('typesets display math and math code fences as blocks', async () => {
+		const dollars = await render('$$', 'a^2 + b^2 = c^2', '$$');
+		const fence = await render('```math', 'a^2 + b^2 = c^2', '```');
+
+		expect(dollars).toContain('<div class="math-display"><span class="katex-display">');
+		expect(fence).toBe(dollars);
+	});
+
+	it('leaves escaped dollar signs alone', async () => {
+		const html = await render('It costs \\$5 or \\$10.');
+
+		expect(html).toContain('<p>It costs $5 or $10.</p>');
+	});
+
+	it('rejects invalid TeX', async () => {
+		await expect(render('$\\frac{1}{$')).rejects.toThrow(/Invalid math/);
 	});
 });

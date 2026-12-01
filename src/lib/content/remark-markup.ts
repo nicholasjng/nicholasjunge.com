@@ -7,7 +7,9 @@ import type {
 	Root,
 	RootContent
 } from 'mdast';
+import katex from 'katex';
 import { SKIP, visit } from 'unist-util-visit';
+import type { VFile } from 'vfile';
 
 // The transforms below emit elements that Markdown has no node type for
 // (aside, figure, figcaption). remark-rehype turns any node carrying
@@ -190,6 +192,40 @@ export function remarkCaptions() {
 				[element('figcaption', [{ type: 'text', value: caption }]), node],
 				{ className: ['code-listing'] }
 			);
+			return [SKIP, index + 1];
+		});
+	};
+}
+
+/**
+ * Typeset math with KaTeX at build time.
+ *
+ * Handles the nodes that remark-math produces for ``$...$`` and ``$$...$$``,
+ * and fenced code blocks with the language ``math``, as on GitHub. The output
+ * is static HTML and MathML, so the page needs KaTeX's stylesheet but none of
+ * its JavaScript. Invalid TeX fails the build instead of shipping an error
+ * message to readers.
+ */
+export function remarkRenderMath() {
+	return (tree: Root, file: VFile) => {
+		visit(tree, (node, index, parent: Parent | undefined) => {
+			if (!parent || index === undefined) return;
+			const inline = node.type === 'inlineMath';
+			const fence = node.type === 'code' && (node as Code).lang === 'math';
+			const display = node.type === 'math' || fence;
+			if (!inline && !display) return;
+
+			let html: string;
+			try {
+				html = katex.renderToString((node as Code).value, { displayMode: display });
+			} catch (error) {
+				file.fail(`Invalid math: ${(error as Error).message}`, node);
+			}
+			// The wrapper lets a wide formula scroll instead of widening the page.
+			parent.children[index] = {
+				type: 'html',
+				value: display ? `<div class="math-display">${html}</div>` : html
+			};
 			return [SKIP, index + 1];
 		});
 	};

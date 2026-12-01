@@ -1,14 +1,23 @@
 import rehypeShiki from '@shikijs/rehype';
+import {
+	transformerMetaHighlight,
+	transformerNotationDiff,
+	transformerNotationHighlight
+} from '@shikijs/transformers';
+import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeRaw from 'rehype-raw';
+import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
 import remarkSmartypants from 'remark-smartypants';
 import { unified } from 'unified';
 import { VFile } from 'vfile';
 import { matter } from 'vfile-matter';
-import { remarkAdmonitions, remarkCaptions, remarkQuotes } from './remark-markup';
+import { headingLinkProperties, isLinkableHeading, rehypeCodeBlocks } from './rehype-markup';
+import { remarkAdmonitions, remarkCaptions, remarkQuotes, remarkRenderMath } from './remark-markup';
 
 export interface RenderedMarkdown {
 	/** Parsed YAML frontmatter, empty when the document has none. */
@@ -21,6 +30,9 @@ export interface RenderedMarkdown {
 const processor = unified()
 	.use(remarkParse)
 	.use(remarkGfm)
+	.use(remarkMath)
+	// Before the code highlighter, which does not know a language called "math".
+	.use(remarkRenderMath)
 	// Before smartypants, which would turn the "--" of an attribution into a dash.
 	.use(remarkAdmonitions)
 	.use(remarkQuotes)
@@ -28,7 +40,8 @@ const processor = unified()
 	// Curly quotes, dashes and ellipses in prose; code is left alone.
 	.use(remarkSmartypants)
 	.use(remarkRehype, { allowDangerousHtml: true })
-	.use(rehypeRaw)
+	// Before rehype-raw, which rebuilds the tree and drops the fence metadata
+	// (such as {2,4-5}) that the highlighter reads.
 	.use(rehypeShiki, {
 		themes: { light: 'github-light', dark: 'nord' },
 		// Emit both themes as CSS variables; global.css picks one per color scheme.
@@ -39,8 +52,24 @@ const processor = unified()
 		// with an unknown language is not caught here, so it fails the build
 		// instead of shipping unhighlighted.
 		langs: [],
-		lazy: true
+		lazy: true,
+		transformers: [
+			// Line numbers in the fence, such as ```python {2,4-5}.
+			transformerMetaHighlight(),
+			// Comments in the code: [!code highlight], [!code ++] and [!code --].
+			transformerNotationHighlight(),
+			transformerNotationDiff()
+		]
 	})
+	.use(rehypeRaw)
+	.use(rehypeSlug)
+	.use(rehypeAutolinkHeadings, {
+		behavior: 'append',
+		test: isLinkableHeading,
+		properties: headingLinkProperties,
+		content: { type: 'text', value: '#' }
+	})
+	.use(rehypeCodeBlocks)
 	.use(rehypeStringify);
 
 /**

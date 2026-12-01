@@ -69,6 +69,29 @@ Notes are rendered at build time (`src/lib/content/`) with [GitHub Flavored Mark
   ```
   ````
 
+- **Marked lines** in code are named in the fence, or by a comment at the end of the line. The comment is removed from the output. `[!code ++]` and `[!code --]` mark a line as added or removed.
+
+  ````md
+  ```python {1}
+  a = 1
+  b = 2  # [!code highlight]
+  c = 3  # [!code --]
+  d = 4  # [!code ++]
+  ```
+  ````
+
+- **Math** is typeset by KaTeX at build time: `$...$` in a sentence, `$$...$$` or a `math` code fence on its own lines. Invalid TeX fails the build. Write a literal dollar sign as `\$`.
+
+  ```md
+  The loss is $\mathcal{L}(\theta)$, and
+
+  $$
+  \nabla_\theta \mathcal{L}(\theta) = 0
+  $$
+  ```
+
+Every heading gets an `id` made from its text and a link that shows on hover, so `/notes/a-note#some-heading` links to a section. Renaming a heading changes its link. Code blocks get a copy button.
+
 `src/notes/markup-reference.md` is a draft that shows all of the above. Open `/notes/markup-reference` on the dev server to check styles.
 
 ## Public CV

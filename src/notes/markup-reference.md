@@ -62,6 +62,52 @@ And one without:
 pattern = re.compile(r"\d+\s\w")
 ```
 
+Lines can be marked in the fence, here with `{2}`:
+
+```python {2}
+def area(r: float) -> float:
+    return math.pi * r**2
+```
+
+Or with comments in the code, which are removed from the output:
+
+```python
+def fib(n: int) -> int:
+    if n < 2:  # [!code highlight]
+        return n
+    return fib(n - 1) + fib(n - 2)  # [!code --]
+    return fib_iterative(n)  # [!code ++]
+```
+
+A long line, to check that marked lines stay colored while scrolling:
+
+```python
+result = some_function(first_argument, second_argument, third_argument, fourth_argument, fifth_argument)
+value = 1  # [!code highlight]
+```
+
+## Math
+
+Inline math such as $e^{i\pi} + 1 = 0$ sits in the text. Display math gets its own line:
+
+$$
+\mathcal{L}(\theta) = -\frac{1}{N} \sum_{i=1}^{N} \log p_\theta(y_i \mid x_i)
+$$
+
+A `math` code fence does the same:
+
+```math
+\nabla_\theta J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta} \left[ \sum_{t=0}^{T} \nabla_\theta \log \pi_\theta(a_t \mid s_t) \, R(\tau) \right]
+```
+
+A dollar amount needs a backslash: \$5 and \$10.
+
+## Headings
+
+### A third-level heading with `code`
+
+Every heading has a link that appears on hover.
+
 ## GitHub Flavored Markdown
 
 A footnote[^1], ~~strikethrough~~, and a task list:

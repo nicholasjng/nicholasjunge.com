@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PostHeader from '#lib/components/PostHeader.svelte';
+	import Prose from '#lib/components/Prose.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import type { PageData } from './$types';
 
@@ -25,11 +26,7 @@
 		updatedOn={metadata.updatedOn}
 	/>
 
-	<div class="prose">
-		<!-- Rendered at build time from this repository's own Markdown. -->
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		{@html html}
-	</div>
+	<Prose {html} />
 </article>
 
 <style>
