@@ -3,13 +3,17 @@
 	import { resolve } from '$app/paths';
 
 	const navLinks = [
-		{ href: resolve('/'), label: 'About' },
-		{ href: resolve('notes'), label: 'Notes' },
-		{ href: resolve('photography'), label: 'Photography' }
+		{ route: '/', href: resolve('/'), label: 'About' },
+		{ route: '/notes', href: resolve('notes'), label: 'Notes' },
+		{ route: '/photography', href: resolve('photography'), label: 'Photography' }
 	];
 
-	function isActive(href: string): boolean {
-		return href === resolve('/') ? page.url.pathname === href : page.url.pathname.startsWith(href);
+	// Compared by route ID, not by URL: while prerendering, resolve() returns
+	// relative links such as "./notes", which never match the pathname.
+	function isActive(route: string): boolean {
+		const current = page.route.id;
+		if (current === null) return false;
+		return route === '/' ? current === '/' : current === route || current.startsWith(`${route}/`);
 	}
 
 	// The theme lives in a class on <html>, set by the inline script in app.html
@@ -31,8 +35,8 @@
 					<li>
 						<a
 							href={link.href}
-							class:active={isActive(link.href)}
-							aria-current={isActive(link.href) ? 'page' : undefined}
+							class:active={isActive(link.route)}
+							aria-current={isActive(link.route) ? 'page' : undefined}
 						>
 							{link.label}
 						</a>
@@ -92,6 +96,7 @@
 	}
 
 	.site-title {
+		white-space: nowrap;
 		font-size: var(--font-size-xl);
 		font-weight: 700;
 		color: var(--color-fg-1);
@@ -155,6 +160,29 @@
 		display: block;
 		width: var(--font-size-xl);
 		height: var(--font-size-xl);
+	}
+
+	/* Title, three links and the toggle do not fit in one row on a phone: the
+	   toggle ended up outside the viewport. Stack the title above the links. */
+	@media (max-width: 560px) {
+		header {
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-s);
+			padding-top: var(--space-l);
+			padding-bottom: var(--space-l);
+		}
+
+		.actions {
+			justify-content: space-between;
+		}
+
+		nav ul {
+			gap: var(--space-2xs);
+			/* Line the first link's text up with the title above it. */
+			margin-left: calc(-1 * var(--space-xs));
+			font-size: var(--font-size-m);
+		}
 	}
 
 	.theme-toggle .icon-moon,
