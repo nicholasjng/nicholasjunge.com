@@ -1,0 +1,87 @@
+<script lang="ts">
+	import { resolve } from '$app/paths';
+	import { formatDate, normalizeTag } from '$lib/utils/notes';
+
+	interface Props {
+		title: string;
+		tags?: string[];
+		publishedOn?: string;
+		/** Drop the top padding, for a header that follows a cover image. */
+		flush?: boolean;
+	}
+
+	let { title, tags = [], publishedOn, flush = false }: Props = $props();
+</script>
+
+<header class:flush>
+	<h1>{title}</h1>
+
+	{#if tags.length > 0}
+		<ul class="tags">
+			{#each tags as tag (tag)}
+				<li>
+					<a href={resolve('/tags/[tag]', { tag: normalizeTag(tag) })}>#{tag}</a>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
+	{#if publishedOn}
+		<p class="published">
+			Published on <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+		</p>
+	{/if}
+</header>
+
+<style>
+	header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-xs);
+		padding: var(--space-2xl) 0;
+	}
+
+	header.flush {
+		padding-top: 0;
+	}
+
+	h1 {
+		font-size: var(--font-size-4xl);
+		font-weight: 700;
+		color: var(--color-fg-1);
+		margin: 0;
+	}
+
+	@media (min-width: 640px) {
+		h1 {
+			font-size: var(--font-size-5xl);
+		}
+	}
+
+	.tags {
+		margin: var(--space-2xs) 0 0 0;
+		padding: 0;
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 0 var(--space-s);
+		list-style: none;
+	}
+
+	.tags a {
+		font-family: var(--font-family-tags);
+		font-size: var(--font-size-l);
+		color: var(--color-fg-3);
+	}
+
+	.tags a:hover {
+		color: var(--color-fg-2);
+		text-decoration: underline;
+	}
+
+	.published {
+		margin: var(--space-m) 0 0 0;
+		font-size: var(--font-size-m);
+		color: var(--color-fg-3);
+	}
+</style>
