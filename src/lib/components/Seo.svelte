@@ -14,12 +14,11 @@
 	let { title, description, type = 'website', publishedOn, updatedOn, image }: Props = $props();
 
 	const site = 'https://nicholasjunge.com';
-	// Square fallback; scrapers render it as a small thumbnail next to the title.
-	const fallbackImage = '/favicon/android-chrome-512x512.png';
-
 	const canonicalUrl = $derived(new URL(page.url.pathname, site).href);
 	// Link scrapers (LinkedIn, Slack, ...) require absolute image URLs.
-	const imageUrl = $derived(new URL(image ?? fallbackImage, site).href);
+	// Without an image the preview is a plain text card, which reads better than
+	// one with the site icon as a thumbnail.
+	const imageUrl = $derived(image ? new URL(image, site).href : undefined);
 </script>
 
 <svelte:head>
@@ -32,8 +31,10 @@
 	<meta property="og:type" content={type} />
 	<meta property="og:url" content={canonicalUrl} />
 	<meta property="og:site_name" content="Nicholas Junge" />
-	<meta property="og:image" content={imageUrl} />
-	<meta property="og:image:alt" content={title} />
+	{#if imageUrl}
+		<meta property="og:image" content={imageUrl} />
+		<meta property="og:image:alt" content={title} />
+	{/if}
 	{#if type === 'article' && publishedOn}
 		<meta property="article:published_time" content={publishedOn} />
 	{/if}
@@ -41,8 +42,10 @@
 		<meta property="article:modified_time" content={updatedOn} />
 	{/if}
 
-	<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+	<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
 	<meta name="twitter:title" content={title} />
 	<meta name="twitter:description" content={description} />
-	<meta name="twitter:image" content={imageUrl} />
+	{#if imageUrl}
+		<meta name="twitter:image" content={imageUrl} />
+	{/if}
 </svelte:head>
