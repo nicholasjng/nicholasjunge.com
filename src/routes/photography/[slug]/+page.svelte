@@ -13,6 +13,7 @@
 	description={metadata.description ?? `Photography by Nicholas Junge: ${metadata.title}`}
 	type="article"
 	publishedOn={metadata.publishedOn}
+	updatedOn={metadata.updatedOn}
 	image={metadata.cover}
 />
 
@@ -27,6 +28,7 @@
 		title={metadata.title}
 		tags={metadata.tags}
 		publishedOn={metadata.publishedOn}
+		updatedOn={metadata.updatedOn}
 		flush={Boolean(metadata.cover)}
 	/>
 

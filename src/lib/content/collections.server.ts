@@ -2,12 +2,8 @@ import { dev } from '$app/env';
 import type { NoteMetadata, NoteSummary } from '#lib/utils/notes.ts';
 import type { PhotographyMetadata, PhotographySummary } from '#lib/utils/photography.ts';
 import { parseFrontmatter, renderMarkdown } from './markdown.server';
+import { toMetadata, type BaseMetadata } from './metadata';
 
-interface BaseMetadata {
-	title: string;
-	publishedOn?: string;
-	draft?: boolean;
-}
 interface Entry<M> {
 	metadata: M;
 	html: string;
@@ -28,18 +24,6 @@ const sources = {
 };
 
 type Collection = keyof typeof sources;
-
-function toMetadata<M extends BaseMetadata>(path: string, frontmatter: Record<string, unknown>): M {
-	if (typeof frontmatter.title !== 'string' || frontmatter.title === '') {
-		throw new Error(`${path}: frontmatter needs a "title"`);
-	}
-	// YAML parses an unquoted date into a Date, which is normalized to an ISO
-	// string here so that the metadata serializes the same everywhere.
-	const publishedOn = frontmatter.publishedOn
-		? new Date(frontmatter.publishedOn as string | Date).toISOString()
-		: undefined;
-	return { ...frontmatter, publishedOn } as M;
-}
 
 function isVisible(entry: { metadata: BaseMetadata }): boolean {
 	return dev || !entry.metadata.draft;

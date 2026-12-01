@@ -6,11 +6,12 @@
 		description: string;
 		type?: 'website' | 'article';
 		publishedOn?: string;
+		updatedOn?: string;
 		/** Site-relative path or absolute URL of a share image, ideally 1200×627. */
 		image?: string;
 	}
 
-	let { title, description, type = 'website', publishedOn, image }: Props = $props();
+	let { title, description, type = 'website', publishedOn, updatedOn, image }: Props = $props();
 
 	const site = 'https://nicholasjunge.com';
 	// Square fallback; scrapers render it as a small thumbnail next to the title.
@@ -35,6 +36,9 @@
 	<meta property="og:image:alt" content={title} />
 	{#if type === 'article' && publishedOn}
 		<meta property="article:published_time" content={publishedOn} />
+	{/if}
+	{#if type === 'article' && updatedOn}
+		<meta property="article:modified_time" content={updatedOn} />
 	{/if}
 
 	<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />

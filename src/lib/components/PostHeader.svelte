@@ -6,11 +6,17 @@
 		title: string;
 		tags?: string[];
 		publishedOn?: string;
+		updatedOn?: string;
 		/** Drop the top padding, for a header that follows a cover image. */
 		flush?: boolean;
 	}
 
-	let { title, tags = [], publishedOn, flush = false }: Props = $props();
+	let { title, tags = [], publishedOn, updatedOn, flush = false }: Props = $props();
+
+	// A revision on the day of publication is not worth a second date.
+	const revised = $derived(
+		publishedOn && updatedOn && formatDate(updatedOn) !== formatDate(publishedOn)
+	);
 </script>
 
 <header class:flush>
@@ -29,6 +35,10 @@
 	{#if publishedOn}
 		<p class="published">
 			Published on <time datetime={publishedOn}>{formatDate(publishedOn)}</time>
+			{#if revised && updatedOn}
+				<span class="separator" aria-hidden="true">·</span>
+				Updated on <time datetime={updatedOn}>{formatDate(updatedOn)}</time>
+			{/if}
 		</p>
 	{/if}
 </header>
@@ -83,5 +93,9 @@
 		margin: var(--space-m) 0 0 0;
 		font-size: var(--font-size-m);
 		color: var(--color-fg-3);
+	}
+
+	.separator {
+		margin: 0 var(--space-2xs);
 	}
 </style>

@@ -13,11 +13,17 @@
 	description={metadata.description ?? `A note by Nicholas Junge: ${metadata.title}`}
 	type="article"
 	publishedOn={metadata.publishedOn}
+	updatedOn={metadata.updatedOn}
 	image={metadata.image}
 />
 
 <article class="note">
-	<PostHeader title={metadata.title} tags={metadata.tags} publishedOn={metadata.publishedOn} />
+	<PostHeader
+		title={metadata.title}
+		tags={metadata.tags}
+		publishedOn={metadata.publishedOn}
+		updatedOn={metadata.updatedOn}
+	/>
 
 	<div class="prose">
 		<!-- Rendered at build time from this repository's own Markdown. -->

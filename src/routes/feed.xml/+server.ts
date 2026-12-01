@@ -1,4 +1,5 @@
 import { getNotes } from '#lib/content/collections.server.ts';
+import { lastModified, latestModified } from '#lib/content/metadata.ts';
 
 const SITE = 'https://nicholasjunge.com';
 const AUTHOR = 'Nicholas Junge';
@@ -18,7 +19,7 @@ export function GET() {
 	const notes = getNotes().filter((note) => note.metadata.publishedOn);
 	// A feed without entries still needs a date. The epoch keeps the output
 	// reproducible, unlike the build time.
-	const updated = notes[0]?.metadata.publishedOn ?? new Date(0).toISOString();
+	const updated = latestModified(notes) ?? new Date(0).toISOString();
 
 	const entries = notes.map(({ slug, metadata }) => {
 		const url = `${SITE}/notes/${slug}`;
@@ -27,7 +28,7 @@ export function GET() {
     <link href="${url}"/>
     <id>${url}</id>
     <published>${metadata.publishedOn}</published>
-    <updated>${metadata.publishedOn}</updated>${
+    <updated>${lastModified(metadata)}</updated>${
 			metadata.description
 				? `
     <summary>${escapeXml(metadata.description)}</summary>`

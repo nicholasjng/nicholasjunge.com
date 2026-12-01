@@ -27,6 +27,7 @@ A note is a Markdown file in `src/notes/`; its file name becomes the URL. Photog
 title: A title
 description: One sentence for link previews and the feed.
 publishedOn: 2026-12-01
+updatedOn: 2026-12-24
 tags:
   - python
 draft: true
@@ -34,6 +35,8 @@ draft: true
 ```
 
 Only `title` is required. A note with `draft: true` is shown by `npm run dev` but left out of builds.
+
+Set `updatedOn` by hand when you revise a note in a way readers should know about. It appears next to the publication date and in the sitemap, the feed and link previews.
 
 Notes are rendered at build time (`src/lib/content/`) with [GitHub Flavored Markdown](https://github.github.com/gfm/): tables, footnotes, task lists and strikethrough work, and code blocks are highlighted by Shiki. On top of that:
 
