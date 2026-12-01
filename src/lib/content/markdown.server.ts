@@ -34,8 +34,11 @@ const processor = unified()
 		// Emit both themes as CSS variables; global.css picks one per color scheme.
 		defaultColor: false,
 		defaultLanguage: 'text',
-		// Grammars load on first use. A fence with an unknown language is not
-		// caught here, so it fails the build instead of shipping unhighlighted.
+		// Grammars load on first use. Without the empty list, the plugin would
+		// still load every bundled grammar up front, which takes seconds. A fence
+		// with an unknown language is not caught here, so it fails the build
+		// instead of shipping unhighlighted.
+		langs: [],
 		lazy: true
 	})
 	.use(rehypeStringify);
