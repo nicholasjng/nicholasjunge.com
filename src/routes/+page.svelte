@@ -1,6 +1,6 @@
 <script>
 	import { asset, resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 </script>
 
 <Seo
@@ -20,12 +20,12 @@
 	</p>
 	<p>
 		Outside of my job, I like to be outdoors, often running or on the bike. I also write <a
-			href={resolve('/notes')}>notes</a
+			href={resolve('notes')}>notes</a
 		>
-		and occasionally post some of my <a href={resolve('/photography')}>photography</a>.
+		and occasionally post some of my <a href={resolve('photography')}>photography</a>.
 	</p>
 	<p>
-		You can find my CV <a href={asset('/about/cv.pdf')}>here</a>.
+		You can find my CV <a href={asset('about/cv.pdf')}>here</a>.
 	</p>
 </article>
 

@@ -1,4 +1,4 @@
-import { getNotes } from '$lib/content/collections.server';
+import { getNotes } from '#lib/content/collections.server.ts';
 
 const SITE = 'https://nicholasjunge.com';
 const AUTHOR = 'Nicholas Junge';

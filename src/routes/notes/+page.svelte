@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { formatDate } from '$lib/utils/notes';
+	import { formatDate } from '#lib/utils/notes.ts';
 	import { resolve } from '$app/paths';
-	import Seo from '$lib/components/Seo.svelte';
+	import Seo from '#lib/components/Seo.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();

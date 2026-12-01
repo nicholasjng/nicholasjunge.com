@@ -1,4 +1,4 @@
-import { getPhotography } from '$lib/content/collections.server';
+import { getPhotography } from '#lib/content/collections.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {

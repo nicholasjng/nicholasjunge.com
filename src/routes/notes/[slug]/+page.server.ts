@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { getNote } from '$lib/content/collections.server';
+import { getNote } from '#lib/content/collections.server.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

@@ -1,5 +1,5 @@
-import { getNotes, getPhotography } from '$lib/content/collections.server';
-import { normalizeTag } from '$lib/utils/notes';
+import { getNotes, getPhotography } from '#lib/content/collections.server.ts';
+import { normalizeTag } from '#lib/utils/notes.ts';
 
 const SITE = 'https://nicholasjunge.com';
 

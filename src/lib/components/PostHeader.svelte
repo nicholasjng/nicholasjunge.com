@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { formatDate, normalizeTag } from '$lib/utils/notes';
+	import { formatDate, normalizeTag } from '#lib/utils/notes.ts';
 
 	interface Props {
 		title: string;

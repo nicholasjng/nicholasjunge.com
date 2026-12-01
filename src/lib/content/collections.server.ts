@@ -1,6 +1,6 @@
-import { dev } from '$app/environment';
-import type { NoteMetadata, NoteSummary } from '$lib/utils/notes';
-import type { PhotographyMetadata, PhotographySummary } from '$lib/utils/photography';
+import { dev } from '$app/env';
+import type { NoteMetadata, NoteSummary } from '#lib/utils/notes.ts';
+import type { PhotographyMetadata, PhotographySummary } from '#lib/utils/photography.ts';
 import { parseFrontmatter, renderMarkdown } from './markdown.server';
 
 interface BaseMetadata {
@@ -8,7 +8,6 @@ interface BaseMetadata {
 	publishedOn?: string;
 	draft?: boolean;
 }
-
 interface Entry<M> {
 	metadata: M;
 	html: string;

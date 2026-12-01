@@ -4,8 +4,8 @@
 
 	const navLinks = [
 		{ href: resolve('/'), label: 'About' },
-		{ href: resolve('/notes'), label: 'Notes' },
-		{ href: resolve('/photography'), label: 'Photography' }
+		{ href: resolve('notes'), label: 'Notes' },
+		{ href: resolve('photography'), label: 'Photography' }
 	];
 
 	function isActive(href: string): boolean {
