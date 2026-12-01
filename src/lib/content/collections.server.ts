@@ -1,3 +1,4 @@
+import { dev } from '$app/environment';
 import type { NoteMetadata, NoteSummary } from '$lib/utils/notes';
 import type { PhotographyMetadata, PhotographySummary } from '$lib/utils/photography';
 import { parseFrontmatter, renderMarkdown } from './markdown.server';
@@ -5,6 +6,7 @@ import { parseFrontmatter, renderMarkdown } from './markdown.server';
 interface BaseMetadata {
 	title: string;
 	publishedOn?: string;
+	draft?: boolean;
 }
 
 interface Entry<M> {
@@ -40,6 +42,10 @@ function toMetadata<M extends BaseMetadata>(path: string, frontmatter: Record<st
 	return { ...frontmatter, publishedOn } as M;
 }
 
+function isVisible(entry: { metadata: BaseMetadata }): boolean {
+	return dev || !entry.metadata.draft;
+}
+
 function listEntries<M extends BaseMetadata>(
 	collection: Collection
 ): { slug: string; metadata: M }[] {
@@ -48,6 +54,7 @@ function listEntries<M extends BaseMetadata>(
 			slug: path.split('/').at(-1)!.replace(/\.md$/, ''),
 			metadata: toMetadata<M>(path, parseFrontmatter(source))
 		}))
+		.filter(isVisible)
 		.sort((a, b) => {
 			// Undated entries sort last, the rest newest first. ISO strings in
 			// UTC compare the same way as the dates they stand for.
@@ -66,7 +73,8 @@ async function getEntry<M extends BaseMetadata>(
 	if (source === undefined) return undefined;
 
 	const { frontmatter, html } = await renderMarkdown(source);
-	return { metadata: toMetadata<M>(path, frontmatter), html };
+	const entry = { metadata: toMetadata<M>(path, frontmatter), html };
+	return isVisible(entry) ? entry : undefined;
 }
 
 export function getNotes(): NoteSummary[] {

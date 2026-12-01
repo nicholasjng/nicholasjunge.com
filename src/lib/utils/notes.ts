@@ -5,6 +5,8 @@ export interface NoteMetadata {
 	/** Share image for link previews; site-relative path or absolute URL. */
 	image?: string;
 	tags?: string[];
+	/** Drafts show up in `npm run dev` only and are left out of builds. */
+	draft?: boolean;
 }
 
 export interface NoteSummary {
