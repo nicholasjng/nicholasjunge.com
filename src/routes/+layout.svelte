@@ -14,6 +14,12 @@
 	<link rel="icon" type="image/png" sizes="16x16" href="/favicon/favicon-16x16.png" />
 	<link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
 	<link rel="manifest" href="/favicon/site.webmanifest" />
+	<link
+		rel="alternate"
+		type="application/atom+xml"
+		title="Nicholas Junge — Notes"
+		href="/feed.xml"
+	/>
 </svelte:head>
 
 <div class="page">
