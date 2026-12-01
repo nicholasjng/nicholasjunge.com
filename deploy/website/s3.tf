@@ -1,9 +1,12 @@
 resource "aws_s3_bucket" "site" {
-  bucket = "nicholasjunge.com"
+  bucket = local.domain
 
-  tags = {
-    Site      = "nicholasjunge.com"
-    ManagedBy = "terraform"
+  tags = local.tags
+
+  # Deploys run `terraform apply -auto-approve`, so a bad change must not be
+  # able to take the bucket with it.
+  lifecycle {
+    prevent_destroy = true
   }
 }
 
@@ -24,17 +27,32 @@ resource "aws_s3_bucket_policy" "site" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Sid       = "AllowCloudFrontOAC"
-      Effect    = "Allow"
-      Principal = { Service = "cloudfront.amazonaws.com" }
-      Action    = "s3:GetObject"
-      Resource  = "${aws_s3_bucket.site.arn}/*"
-      Condition = {
-        StringEquals = {
-          "AWS:SourceArn" = aws_cloudfront_distribution.main.arn
+    Statement = [
+      {
+        Sid       = "AllowCloudFrontOAC"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = "s3:GetObject"
+        Resource  = "${aws_s3_bucket.site.arn}/*"
+        Condition = {
+          StringEquals = {
+            "AWS:SourceArn" = aws_cloudfront_distribution.main.arn
+          }
         }
-      }
-    }]
+      },
+      {
+        Sid       = "DenyInsecureTransport"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource = [
+          aws_s3_bucket.site.arn,
+          "${aws_s3_bucket.site.arn}/*",
+        ]
+        Condition = {
+          Bool = { "aws:SecureTransport" = "false" }
+        }
+      },
+    ]
   })
 }

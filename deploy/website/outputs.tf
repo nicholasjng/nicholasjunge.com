@@ -1,5 +1,5 @@
 output "site_url" {
-  value = "https://nicholasjunge.com"
+  value = "https://${local.domain}"
 }
 
 output "bucket_name" {

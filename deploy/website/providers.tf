@@ -38,3 +38,13 @@ provider "aws" {
     role_arn = "arn:aws:iam::506333259771:role/nicholasjunge-deploy"
   }
 }
+
+locals {
+  domain     = "nicholasjunge.com"
+  www_domain = "www.${local.domain}"
+
+  tags = {
+    Site      = local.domain
+    ManagedBy = "terraform"
+  }
+}

@@ -1,8 +1,8 @@
 # ── Origin Access Control ─────────────────────────────────────────────────────
 
 resource "aws_cloudfront_origin_access_control" "oac" {
-  name                              = "nicholasjunge.com OAC"
-  description                       = "OAC for nicholasjunge.com"
+  name                              = "${local.domain} OAC"
+  description                       = "OAC for ${local.domain}"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
@@ -63,13 +63,23 @@ resource "aws_cloudfront_response_headers_policy" "security" {
       override                = true
     }
   }
+
+  # The site uses none of these browser features, so no script running on it
+  # (first-party or injected) may request them.
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      value    = "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+      override = true
+    }
+  }
 }
 
 # ── Main CloudFront distribution (nicholasjunge.com) ─────────────────────────
 
 resource "aws_cloudfront_distribution" "main" {
-  comment             = "nicholasjunge.com"
-  aliases             = ["nicholasjunge.com"]
+  comment             = local.domain
+  aliases             = [local.domain]
   enabled             = true
   is_ipv6_enabled     = true
   http_version        = "http2and3"
@@ -123,9 +133,10 @@ resource "aws_cloudfront_distribution" "main" {
     minimum_protocol_version = "TLSv1.2_2021"
   }
 
-  tags = {
-    Site      = "nicholasjunge.com"
-    ManagedBy = "terraform"
+  tags = local.tags
+
+  lifecycle {
+    prevent_destroy = true
   }
 }
 
@@ -134,8 +145,8 @@ resource "aws_cloudfront_distribution" "main" {
 # so the S3 origin here is never actually reached.
 
 resource "aws_cloudfront_distribution" "www" {
-  comment         = "www.nicholasjunge.com"
-  aliases         = ["www.nicholasjunge.com"]
+  comment         = local.www_domain
+  aliases         = [local.www_domain]
   enabled         = true
   is_ipv6_enabled = true
 
@@ -174,8 +185,9 @@ resource "aws_cloudfront_distribution" "www" {
     minimum_protocol_version = "TLSv1.2_2021"
   }
 
-  tags = {
-    Site      = "www.nicholasjunge.com"
-    ManagedBy = "terraform"
+  tags = merge(local.tags, { Site = local.www_domain })
+
+  lifecycle {
+    prevent_destroy = true
   }
 }

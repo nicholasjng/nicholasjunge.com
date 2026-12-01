@@ -1,5 +1,5 @@
 data "aws_route53_zone" "main" {
-  name         = "nicholasjunge.com"
+  name         = local.domain
   private_zone = false
 }
 
@@ -7,7 +7,7 @@ data "aws_route53_zone" "main" {
 
 resource "aws_route53_record" "caa" {
   zone_id = data.aws_route53_zone.main.zone_id
-  name    = "nicholasjunge.com"
+  name    = local.domain
   type    = "CAA"
   ttl     = 300
 
@@ -41,7 +41,7 @@ resource "aws_route53_record" "cert_validation" {
 
 resource "aws_route53_record" "apex_a" {
   zone_id = data.aws_route53_zone.main.zone_id
-  name    = "nicholasjunge.com"
+  name    = local.domain
   type    = "A"
 
   alias {
@@ -53,7 +53,7 @@ resource "aws_route53_record" "apex_a" {
 
 resource "aws_route53_record" "apex_aaaa" {
   zone_id = data.aws_route53_zone.main.zone_id
-  name    = "nicholasjunge.com"
+  name    = local.domain
   type    = "AAAA"
 
   alias {
@@ -67,7 +67,7 @@ resource "aws_route53_record" "apex_aaaa" {
 
 resource "aws_route53_record" "www_a" {
   zone_id = data.aws_route53_zone.main.zone_id
-  name    = "www.nicholasjunge.com"
+  name    = local.www_domain
   type    = "A"
 
   alias {
@@ -79,7 +79,7 @@ resource "aws_route53_record" "www_a" {
 
 resource "aws_route53_record" "www_aaaa" {
   zone_id = data.aws_route53_zone.main.zone_id
-  name    = "www.nicholasjunge.com"
+  name    = local.www_domain
   type    = "AAAA"
 
   alias {

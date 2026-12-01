@@ -4,14 +4,11 @@
 resource "aws_acm_certificate" "cert" {
   provider = aws.us_east_1
 
-  domain_name               = "nicholasjunge.com"
-  subject_alternative_names = ["www.nicholasjunge.com"]
+  domain_name               = local.domain
+  subject_alternative_names = [local.www_domain]
   validation_method         = "DNS"
 
-  tags = {
-    Site      = "nicholasjunge.com"
-    ManagedBy = "terraform"
-  }
+  tags = local.tags
 
   lifecycle {
     create_before_destroy = true
