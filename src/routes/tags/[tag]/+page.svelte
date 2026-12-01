@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { formatDate } from '#lib/utils/notes.ts';
 	import { resolve } from '$app/paths';
+	import EntryLink from '#lib/components/EntryLink.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import type { PageData } from './$types';
 
@@ -12,10 +13,7 @@
 	description={`Notes and photography tagged “${data.tag}” by Nicholas Junge.`}
 />
 
-<header class="page-header">
-	<p class="kicker">Tag</p>
-	<h1>#{data.tag}</h1>
-</header>
+<PageHeader kicker="Tag" title={`#${data.tag}`} />
 
 {#if data.notes.length > 0}
 	<section class="notes">
@@ -23,19 +21,12 @@
 		<ul class="note-list">
 			{#each data.notes as note (note.slug)}
 				<li>
-					<a href={resolve('/notes/[slug]', { slug: note.slug })} class="title-link">
-						<span class="title">{note.metadata.title}</span>
-						{#if note.metadata.description}
-							<p class="description">{note.metadata.description}</p>
-						{/if}
-						{#if note.metadata.publishedOn}
-							<p class="date">
-								<time datetime={note.metadata.publishedOn}
-									>{formatDate(note.metadata.publishedOn)}</time
-								>
-							</p>
-						{/if}
-					</a>
+					<EntryLink
+						href={resolve('/notes/[slug]', { slug: note.slug })}
+						title={note.metadata.title}
+						description={note.metadata.description}
+						publishedOn={note.metadata.publishedOn}
+					/>
 				</li>
 			{/each}
 		</ul>
@@ -60,16 +51,12 @@
 						{/if}
 					{/if}
 					<span class="dot"></span>
-					<a href={resolve('/photography/[slug]', { slug: entry.slug })} class="title-link">
-						<span class="title title--small">{entry.metadata.title}</span>
-						{#if entry.metadata.publishedOn}
-							<p class="date">
-								<time datetime={entry.metadata.publishedOn}
-									>{formatDate(entry.metadata.publishedOn)}</time
-								>
-							</p>
-						{/if}
-					</a>
+					<EntryLink
+						href={resolve('/photography/[slug]', { slug: entry.slug })}
+						title={entry.metadata.title}
+						publishedOn={entry.metadata.publishedOn}
+						small
+					/>
 				</li>
 			{/each}
 		</ul>
@@ -83,23 +70,6 @@
 {/if}
 
 <style>
-	.page-header {
-		padding: var(--space-3xl) var(--space-s);
-	}
-
-	.kicker {
-		margin: 0 0 var(--space-2xs) 0;
-		font-size: var(--font-size-s);
-		color: var(--color-fg-4);
-	}
-
-	.page-header h1 {
-		font-size: var(--font-size-4xl);
-		font-weight: 700;
-		color: var(--color-fg-1);
-		margin: 0;
-	}
-
 	section {
 		padding: 0 var(--space-s);
 	}
@@ -122,37 +92,6 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-	}
-
-	.title-link {
-		display: block;
-	}
-
-	.title {
-		font-size: var(--font-size-2xl);
-		color: var(--color-blue-300);
-	}
-
-	.title--small {
-		font-size: var(--font-size-xl);
-	}
-
-	.title-link:hover .title {
-		color: var(--color-blue-400);
-		text-decoration: underline;
-	}
-
-	.description {
-		margin: var(--space-2xs) 0 0 0;
-		font-size: var(--font-size-m);
-		line-height: 1.375;
-		color: color-mix(in srgb, var(--color-fg-2) 80%, transparent);
-	}
-
-	.date {
-		margin: var(--space-2xs) 0 0 0;
-		font-size: var(--font-size-s);
-		color: var(--color-fg-4);
 	}
 
 	.timeline {

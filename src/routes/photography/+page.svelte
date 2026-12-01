@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { formatDate } from '#lib/utils/notes.ts';
 	import { resolve } from '$app/paths';
+	import EntryLink from '#lib/components/EntryLink.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import type { PageData } from './$types';
 
@@ -9,9 +10,7 @@
 
 <Seo title="Photography — Nicholas Junge" description="Photography by Nicholas Junge." />
 
-<header class="page-header">
-	<h1>Photography</h1>
-</header>
+<PageHeader title="Photography" />
 
 <section class="entry-list">
 	{#if data.photography.length === 0}
@@ -20,27 +19,14 @@
 		<ul>
 			{#each data.photography as entry (entry.slug)}
 				<li>
-					<a href={resolve('/photography/[slug]', { slug: entry.slug })} class="entry-link">
-						{#if entry.metadata.cover}
-							<img class="cover" src={entry.metadata.cover} alt={entry.metadata.title} />
-						{/if}
-						<span class="title">{entry.metadata.title}</span>
-						{#if entry.metadata.description}
-							<p class="description">{entry.metadata.description}</p>
-						{/if}
-						<div class="meta">
-							{#if entry.metadata.publishedOn}
-								<time datetime={entry.metadata.publishedOn}>
-									{formatDate(entry.metadata.publishedOn)}
-								</time>
-							{/if}
-							{#if entry.metadata.tags && entry.metadata.tags.length > 0}
-								{#each entry.metadata.tags as tag (tag)}
-									<span class="tag">{tag}</span>
-								{/each}
-							{/if}
-						</div>
-					</a>
+					<EntryLink
+						href={resolve('/photography/[slug]', { slug: entry.slug })}
+						title={entry.metadata.title}
+						description={entry.metadata.description}
+						publishedOn={entry.metadata.publishedOn}
+						cover={entry.metadata.cover}
+						tags={entry.metadata.tags}
+					/>
 				</li>
 			{/each}
 		</ul>
@@ -48,17 +34,6 @@
 </section>
 
 <style>
-	.page-header {
-		padding: var(--space-3xl) var(--space-s);
-	}
-
-	.page-header h1 {
-		font-size: var(--font-size-5xl);
-		font-weight: 700;
-		color: var(--color-fg-1);
-		margin: 0;
-	}
-
 	.entry-list {
 		padding: 0 var(--space-s);
 	}
@@ -74,58 +49,5 @@
 		list-style: none;
 		margin: 0;
 		padding: 0;
-	}
-
-	.entry-link {
-		display: block;
-	}
-
-	.cover {
-		margin-bottom: var(--space-s);
-		width: 100%;
-		height: 12rem;
-		border-radius: var(--radius-l);
-		object-fit: cover;
-		transition: opacity var(--transition-fast);
-	}
-
-	.entry-link:hover .cover {
-		opacity: 0.9;
-	}
-
-	.title {
-		font-size: var(--font-size-2xl);
-		color: var(--color-blue-300);
-	}
-
-	.entry-link:hover .title {
-		color: var(--color-blue-400);
-		text-decoration: underline;
-	}
-
-	.description {
-		margin: var(--space-2xs) 0 0 0;
-		line-height: 1.375;
-		color: color-mix(in srgb, var(--color-fg-2) 80%, transparent);
-	}
-
-	.meta {
-		margin-top: var(--space-xs);
-		display: flex;
-		flex-direction: row;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--space-s);
-		font-size: var(--font-size-s);
-		color: var(--color-fg-4);
-	}
-
-	.tag {
-		font-family: var(--font-family-tags);
-		font-size: var(--font-size-s);
-		color: var(--color-fg-3);
-		border: 1px solid var(--color-ui-2);
-		border-radius: var(--radius-s);
-		padding: 0.125rem 0.375rem;
 	}
 </style>

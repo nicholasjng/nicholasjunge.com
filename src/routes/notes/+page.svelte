@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { formatDate } from '#lib/utils/notes.ts';
 	import { resolve } from '$app/paths';
+	import EntryLink from '#lib/components/EntryLink.svelte';
+	import PageHeader from '#lib/components/PageHeader.svelte';
 	import Seo from '#lib/components/Seo.svelte';
 	import type { PageData } from './$types';
 
@@ -12,9 +13,7 @@
 	description="Notes by Nicholas Junge on software and mathematics."
 />
 
-<header class="page-header">
-	<h1>Notes</h1>
-</header>
+<PageHeader title="Notes" />
 
 <section class="note-list">
 	{#if data.notes.length === 0}
@@ -23,14 +22,11 @@
 		<ul>
 			{#each data.notes as note (note.slug)}
 				<li>
-					<a href={resolve('/notes/[slug]', { slug: note.slug })} class="title-link">
-						<span class="title">{note.metadata.title}</span>
-					</a>
-					{#if note.metadata.publishedOn}
-						<time class="date" datetime={note.metadata.publishedOn}>
-							{formatDate(note.metadata.publishedOn)}
-						</time>
-					{/if}
+					<EntryLink
+						href={resolve('/notes/[slug]', { slug: note.slug })}
+						title={note.metadata.title}
+						publishedOn={note.metadata.publishedOn}
+					/>
 				</li>
 			{/each}
 		</ul>
@@ -38,17 +34,6 @@
 </section>
 
 <style>
-	.page-header {
-		padding: var(--space-3xl) var(--space-s);
-	}
-
-	.page-header h1 {
-		font-size: var(--font-size-5xl);
-		font-weight: 700;
-		color: var(--color-fg-1);
-		margin: 0;
-	}
-
 	.note-list {
 		padding: 0 var(--space-s);
 	}
@@ -71,26 +56,5 @@
 
 	.note-list li + li {
 		border-top: 1px solid color-mix(in srgb, var(--color-ui-2) 55%, transparent);
-	}
-
-	.title-link {
-		display: block;
-	}
-
-	.title {
-		font-size: var(--font-size-2xl);
-		color: var(--color-blue-300);
-	}
-
-	.title-link:hover .title {
-		color: var(--color-blue-400);
-		text-decoration: underline;
-	}
-
-	.date {
-		margin-top: var(--space-xs);
-		display: block;
-		font-size: var(--font-size-s);
-		color: var(--color-fg-4);
 	}
 </style>
