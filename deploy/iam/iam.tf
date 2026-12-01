@@ -79,19 +79,42 @@ resource "aws_iam_role_policy" "github_actions_assume_deploy" {
 }
 
 # ── Deploy IAM role ───────────────────────────────────────────────────────────
-# Trusted principals: humans from var.trusted_principal_arns (use account root
-# for IAM Identity Center SSO, which issues dynamic role ARNs) + the
-# github-actions role for CI.
+# Trusted principals: the github-actions role for CI, plus humans from
+# var.trusted_principal_arns (use account root for IAM Identity Center SSO,
+# which issues dynamic role ARNs).
 
 data "aws_iam_policy_document" "deploy_assume" {
   statement {
-    sid     = "AllowAssumeRole"
+    sid     = "AllowGitHubActions"
     effect  = "Allow"
     actions = ["sts:AssumeRole"]
 
     principals {
       type        = "AWS"
-      identifiers = concat(var.trusted_principal_arns, [aws_iam_role.github_actions.arn])
+      identifiers = [aws_iam_role.github_actions.arn]
+    }
+  }
+
+  statement {
+    sid     = "AllowHumans"
+    effect  = "Allow"
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "AWS"
+      identifiers = var.trusted_principal_arns
+    }
+
+    # Trusting the account root alone admits every identity in the account
+    # that holds sts:AssumeRole. The patterns narrow that down again.
+    dynamic "condition" {
+      for_each = length(var.trusted_principal_arn_patterns) > 0 ? [1] : []
+
+      content {
+        test     = "ArnLike"
+        variable = "aws:PrincipalArn"
+        values   = var.trusted_principal_arn_patterns
+      }
     }
   }
 }
@@ -215,21 +238,8 @@ data "aws_iam_policy_document" "deploy_permissions" {
     resources = ["arn:aws:s3:::${local.domain}/*"]
   }
 
-  # ── S3 — Terraform state bucket ───────────────────────────────────────────
-  statement {
-    sid    = "TerraformState"
-    effect = "Allow"
-    actions = [
-      "s3:ListBucket",
-      "s3:GetObject",
-      "s3:PutObject",
-      "s3:DeleteObject",
-    ]
-    resources = [
-      "arn:aws:s3:::${local.state_bucket_name}",
-      "arn:aws:s3:::${local.state_bucket_name}/*",
-    ]
-  }
+  # No access to the Terraform state bucket: the S3 backend runs with the
+  # caller's own credentials (the github-actions role in CI), not this role.
 
   # ── CloudFront ─────────────────────────────────────────────────────────────
   # CloudFront resources do not support resource-level ARN restrictions for
