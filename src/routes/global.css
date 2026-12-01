@@ -150,3 +150,142 @@ html.light .shiki span {
 	color: var(--shiki-light);
 	background-color: var(--shiki-light-bg);
 }
+
+/* Admonitions: GitHub-style alerts, e.g. "> [!WARNING]" */
+.prose .admonition {
+	--admonition-color: var(--color-blue-300);
+	margin: 1.5em 0;
+	padding: 0.75em 1em;
+	border-left: 4px solid var(--admonition-color);
+	border-radius: 0 var(--radius-m) var(--radius-m) 0;
+	background-color: color-mix(in srgb, var(--admonition-color) 9%, transparent);
+}
+
+.prose .admonition > * {
+	margin: 0.5em 0;
+}
+
+.prose .admonition > :first-child {
+	margin-top: 0;
+}
+
+.prose .admonition > :last-child {
+	margin-bottom: 0;
+}
+
+.prose .admonition-title {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	color: var(--admonition-color);
+	font-weight: 700;
+}
+
+/* The icon is a mask, so it takes the color of the title in both themes. */
+.prose .admonition-title::before {
+	content: '';
+	flex: none;
+	width: 1em;
+	height: 1em;
+	background-color: currentColor;
+	mask: var(--admonition-icon) center / contain no-repeat;
+}
+
+.prose .admonition-note,
+.prose .admonition-info {
+	--admonition-color: var(--color-blue-300);
+	--admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm-.75 3.25h1.5v1.5h-1.5v-1.5Zm0 2.75h1.5v4.75h-1.5V7Z'/%3E%3C/svg%3E");
+}
+
+.prose .admonition-tip {
+	--admonition-color: var(--color-green-400);
+	--admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1a4.5 4.5 0 0 0-2.5 8.24V11h5V9.24A4.5 4.5 0 0 0 8 1ZM6 12.25h4v1.25H6v-1.25Zm1 2h2V15H7v-.75Z'/%3E%3C/svg%3E");
+}
+
+.prose .admonition-important {
+	--admonition-color: var(--color-purple-400);
+	--admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M3 1.5h10A1.5 1.5 0 0 1 14.5 3v7a1.5 1.5 0 0 1-1.5 1.5H8.5L5 14.5v-3H3A1.5 1.5 0 0 1 1.5 10V3A1.5 1.5 0 0 1 3 1.5Zm4.25 2v4h1.5v-4h-1.5Zm0 5V10h1.5V8.5h-1.5Z'/%3E%3C/svg%3E");
+}
+
+.prose .admonition-warning {
+	--admonition-color: var(--color-orange-400);
+	--admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1.25 15.25 14H.75L8 1.25Zm-.75 4.5v4.25h1.5V5.75h-1.5Zm0 5.25v1.5h1.5V11h-1.5Z'/%3E%3C/svg%3E");
+}
+
+.prose .admonition-caution {
+	--admonition-color: var(--color-red-400);
+	--admonition-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1L5.1 1Zm2.15 3.25v4.5h1.5v-4.5h-1.5Zm0 5.75v1.5h1.5V10h-1.5Z'/%3E%3C/svg%3E");
+}
+
+/* Figures: captioned images, attributed quotes and code listings */
+.prose figure {
+	margin: 1.5em 0;
+}
+
+.prose figure > img {
+	display: block;
+	margin: 0 auto;
+}
+
+.prose figcaption {
+	margin-top: 0.6em;
+	color: var(--color-fg-3);
+	font-size: var(--font-size-s);
+	line-height: 1.4;
+	text-align: center;
+}
+
+.prose figure.quote blockquote {
+	margin: 0;
+}
+
+.prose figure.quote figcaption {
+	/* Lines up with the quote text: border width plus padding. */
+	padding-left: calc(1em + 4px);
+	font-size: var(--font-size-m);
+	text-align: left;
+}
+
+.prose figure.quote figcaption::before {
+	content: '— ';
+}
+
+.prose figure.quote cite {
+	font-style: italic;
+}
+
+/* The caption sits on top of the code block like a file tab. */
+.prose figure.code-listing figcaption {
+	margin: 0;
+	padding: var(--space-xs) var(--space-m);
+	border: 1px solid var(--color-ui-1);
+	border-bottom: 0;
+	border-radius: var(--radius-l) var(--radius-l) 0 0;
+	background-color: var(--color-bg-2);
+	font-family: var(--font-family-code);
+	text-align: left;
+}
+
+.prose figure.code-listing pre {
+	margin: 0;
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
+/* Footnotes, as emitted by remark-gfm */
+.prose .footnotes {
+	margin-top: 3em;
+	padding-top: 0.5em;
+	border-top: 1px solid var(--color-ui-2);
+	font-size: var(--font-size-m);
+}
+
+/* The section's heading is meant for screen readers only. */
+.prose .sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

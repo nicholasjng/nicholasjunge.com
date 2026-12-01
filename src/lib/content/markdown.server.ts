@@ -8,6 +8,7 @@ import remarkSmartypants from 'remark-smartypants';
 import { unified } from 'unified';
 import { VFile } from 'vfile';
 import { matter } from 'vfile-matter';
+import { remarkAdmonitions, remarkCaptions, remarkQuotes } from './remark-markup';
 
 export interface RenderedMarkdown {
 	/** Parsed YAML frontmatter, empty when the document has none. */
@@ -20,6 +21,10 @@ export interface RenderedMarkdown {
 const processor = unified()
 	.use(remarkParse)
 	.use(remarkGfm)
+	// Before smartypants, which would turn the "--" of an attribution into a dash.
+	.use(remarkAdmonitions)
+	.use(remarkQuotes)
+	.use(remarkCaptions)
 	// Curly quotes, dashes and ellipses in prose; code is left alone.
 	.use(remarkSmartypants)
 	.use(remarkRehype, { allowDangerousHtml: true })
