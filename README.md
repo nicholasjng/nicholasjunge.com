@@ -1,45 +1,76 @@
-# sv
+# nicholasjunge.com
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
-
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project
-npx sv create my-app
-```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@0.15.1 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" tailwindcss="plugins:typography" mcp="ide:claude-code+setup:local" mdsvex --install npm new-website
-```
+Source of [nicholasjunge.com](https://nicholasjunge.com): a SvelteKit site, prerendered to static files and served from S3 behind CloudFront.
 
 ## Developing
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
 ```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+Before pushing, run the same checks as CI:
 
-### Public CV
+```sh
+npm run check   # types
+npm run lint    # prettier and eslint
+npm test        # unit tests
+npm run build   # production build in build/
+```
 
-The website CV source is `cv/cv_public.typ`; its layout is in `cv/cv-style.typ`.
-Edit these files here for future website CV updates. The sources were imported
-from the separate application-CV repository, but rebuilding requires only this
-repository, Typst, and the Georgia font (including bold and italic variants).
-Last verified with Typst 0.15.1 on macOS. Georgia is not bundled in this repo.
+## Writing notes
 
-From the repository root:
+A note is a Markdown file in `src/notes/`; its file name becomes the URL. Photography entries work the same way in `src/photography/`.
+
+```md
+---
+title: A title
+description: One sentence for link previews and the feed.
+publishedOn: 2026-12-01
+tags:
+  - python
+draft: true
+---
+```
+
+Only `title` is required. A note with `draft: true` is shown by `npm run dev` but left out of builds.
+
+Notes are rendered at build time (`src/lib/content/`) with [GitHub Flavored Markdown](https://github.github.com/gfm/): tables, footnotes, task lists and strikethrough work, and code blocks are highlighted by Shiki. On top of that:
+
+- **Admonitions** use GitHub's alert syntax. The kinds are `NOTE`, `INFO`, `TIP`, `IMPORTANT`, `WARNING` and `CAUTION`.
+
+  ```md
+  > [!WARNING]
+  > Mind the gap.
+  ```
+
+- **Quotes with an attribution** end in a line that starts with `--`. Emphasis in that line marks the title of the quoted work.
+
+  ```md
+  > Premature optimization is the root of all evil.
+  >
+  > -- Donald Knuth, _Structured Programming with go to Statements_
+  ```
+
+- **Image captions** come from the image title. The image has to stand in its own paragraph.
+
+  ```md
+  ![Alt text](/assets/photo.jpg 'The caption')
+  ```
+
+- **Code captions** come from a `title` after the language.
+
+  ````md
+  ```python title="fib.py"
+  print("hi")
+  ```
+  ````
+
+`src/notes/markup-reference.md` is a draft that shows all of the above. Open `/notes/markup-reference` on the dev server to check styles.
+
+## Public CV
+
+The website CV source is `cv/cv_public.typ`; its layout is in `cv/cv-style.typ`. Rebuilding requires Typst and the Georgia font (including bold and italic variants), which is not bundled in this repository. Last verified with Typst 0.15.1 on macOS.
 
 ```sh
 npm run cv:build
@@ -47,26 +78,16 @@ npm run cv:build
 npm run cv:watch
 ```
 
-Without npm, the equivalent command is:
+Review the exported PDF for wrapping and confirm it remains one page. Commit both the sources and `static/about/cv.pdf`. The site build uses the committed PDF, so deployment does not require Typst.
+
+## Deploying
+
+Every push to `master` runs the checks, builds the site and applies `deploy/website` with Terraform (`.github/workflows/deploy.yml`).
+
+`deploy/iam` holds the GitHub OIDC roles and the Terraform state bucket. It is applied by hand with admin credentials, not by CI:
 
 ```sh
-typst compile cv/cv_public.typ static/about/cv.pdf
+cd deploy/iam
+terraform init
+terraform apply
 ```
-
-Review the exported PDF for wrapping and confirm it remains one page. Commit
-both the sources and `static/about/cv.pdf`. Update the download date in
-`src/routes/+page.svelte` and `src/routes/about/+page.svelte` when appropriate.
-The normal site build uses the committed PDF, so deployment does not require
-Typst or local font installation.
-
-### Website
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
