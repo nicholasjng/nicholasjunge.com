@@ -38,12 +38,7 @@
 					rel="external noopener noreferrer"
 					aria-label={social.label}
 				>
-					<svg
-						role="img"
-						viewBox={social.viewBox}
-						xmlns="http://www.w3.org/2000/svg"
-						aria-hidden="true"
-					>
+					<svg viewBox={social.viewBox} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 						<path d={social.path} />
 					</svg>
 				</a>

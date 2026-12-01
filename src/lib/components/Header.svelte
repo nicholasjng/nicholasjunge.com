@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { browser } from '$app/environment';
 	import { resolve } from '$app/paths';
 
 	const navLinks = [
@@ -13,17 +12,13 @@
 		return href === resolve('/') ? page.url.pathname === href : page.url.pathname.startsWith(href);
 	}
 
-	let dark = $state(browser ? !document.documentElement.classList.contains('light') : true);
-
+	// The theme lives in a class on <html>, set by the inline script in app.html
+	// before first paint. The button keeps no state of its own: the prerendered
+	// markup cannot know the visitor's theme, so both icons are rendered and CSS
+	// shows the one that applies.
 	function toggleTheme() {
-		dark = !dark;
-		if (dark) {
-			document.documentElement.classList.remove('light');
-			localStorage.setItem('theme', 'dark');
-		} else {
-			document.documentElement.classList.add('light');
-			localStorage.setItem('theme', 'light');
-		}
+		const light = document.documentElement.classList.toggle('light');
+		localStorage.setItem('theme', light ? 'light' : 'dark');
 	}
 </script>
 
@@ -34,7 +29,11 @@
 			<ul>
 				{#each navLinks as link (link.href)}
 					<li>
-						<a href={link.href} class:active={isActive(link.href)}>
+						<a
+							href={link.href}
+							class:active={isActive(link.href)}
+							aria-current={isActive(link.href) ? 'page' : undefined}
+						>
 							{link.label}
 						</a>
 					</li>
@@ -42,42 +41,42 @@
 			</ul>
 		</nav>
 		<button
+			type="button"
 			onclick={toggleTheme}
-			aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+			aria-label="Toggle color theme"
 			class="theme-toggle"
 		>
-			{#if dark}
-				<!-- sun icon -->
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<circle cx="12" cy="12" r="4" />
-					<path
-						d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-					/>
-				</svg>
-			{:else}
-				<!-- moon icon -->
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-				</svg>
-			{/if}
+			<!-- sun icon, shown in the dark theme -->
+			<svg
+				class="icon-sun"
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<circle cx="12" cy="12" r="4" />
+				<path
+					d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+				/>
+			</svg>
+			<!-- moon icon, shown in the light theme -->
+			<svg
+				class="icon-moon"
+				xmlns="http://www.w3.org/2000/svg"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+			</svg>
 		</button>
 	</div>
 </header>
@@ -156,5 +155,14 @@
 		display: block;
 		width: var(--font-size-xl);
 		height: var(--font-size-xl);
+	}
+
+	.theme-toggle .icon-moon,
+	:global(html.light) .theme-toggle .icon-sun {
+		display: none;
+	}
+
+	:global(html.light) .theme-toggle .icon-moon {
+		display: block;
 	}
 </style>

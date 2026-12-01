@@ -1,4 +1,7 @@
 :root {
+	/* Native controls and scrollbars follow the theme. */
+	color-scheme: dark;
+
 	/* Colors — dark theme defaults */
 	--color-bg-1: #1e1e1e;
 	--color-bg-2: #282828;
@@ -6,8 +9,8 @@
 	--color-fg-1: #dcdcdc;
 	--color-fg-1-5: #cdcdcd;
 	--color-fg-2: #bfbfbf;
-	--color-fg-3: #8c8c8c;
-	--color-fg-4: #686868;
+	--color-fg-3: #9a9a9a;
+	--color-fg-4: #878787;
 	--color-ui-1: #373737;
 	--color-ui-2: #515151;
 	--color-ui-3: #595959;
@@ -18,7 +21,8 @@
 	--color-orange-500: #e68600;
 	--color-green-400: #2acd41;
 	--color-cyan-400: #02c7be;
-	--color-red-400: #ff3b11;
+	--color-red-400: #ff6b4a;
+	--color-purple-400: #b392f0;
 
 	/* Fonts */
 	--font-family-display: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -57,20 +61,30 @@
 
 	/* Layout */
 	--page-max-width: 48rem;
-	--breakpoint-sm: 640px;
 }
 
 /* Light mode theme overrides */
 html.light {
+	color-scheme: light;
+
 	--color-bg-1: #f9f9f7;
 	--color-bg-2: #f0f0ed;
 	--color-bg-3: #00000008;
 	--color-fg-1: #1c1c1c;
 	--color-fg-1-5: #2a2a2a;
 	--color-fg-2: #404040;
-	--color-fg-3: #7a7a7a;
-	--color-fg-4: #9a9a9a;
+	--color-fg-3: #5f5f5f;
+	--color-fg-4: #6e6e6e;
 	--color-ui-1: #e0e0dd;
 	--color-ui-2: #d0d0cc;
 	--color-ui-3: #c4c4c0;
+
+	/* The dark theme's accents are too pale on a light background. */
+	--color-blue-300: #0065d9;
+	--color-blue-400: #0052b0;
+	--color-orange-400: #a85600;
+	--color-green-400: #1a7f37;
+	--color-cyan-400: #0a7d78;
+	--color-red-400: #cf222e;
+	--color-purple-400: #8250df;
 }
