@@ -59,7 +59,7 @@ resource "aws_s3_object" "site_files" {
   # _app/*: SvelteKit content-hashed assets, immutable for 1 year
   # everything else: 1 hour
   cache_control = (
-    endswith(each.value, ".html")   ? "public, max-age=0, must-revalidate" :
+    endswith(each.value, ".html") ? "public, max-age=0, must-revalidate" :
     startswith(each.value, "_app/") ? "public, max-age=31536000, immutable" :
     "public, max-age=3600"
   )
