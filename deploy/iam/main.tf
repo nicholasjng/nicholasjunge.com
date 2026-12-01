@@ -6,10 +6,16 @@ terraform {
       version = "~> 6.72"
     }
   }
-  # No backend block — uses local state intentionally.
-  # This stack is run once with admin credentials to bootstrap everything,
-  # including the S3 bucket that the website stack uses as its backend.
-  # State lives at deploy/iam/terraform.tfstate (gitignored).
+
+  # The state lives in the bucket that this stack itself creates. To bootstrap
+  # a fresh account, comment this block out, apply once with local state, put
+  # the block back and run `terraform init -migrate-state`.
+  backend "s3" {
+    bucket       = "nicholasjunge-terraform-state"
+    key          = "iam/terraform.tfstate"
+    region       = "us-east-1"
+    use_lockfile = true
+  }
 }
 
 provider "aws" {

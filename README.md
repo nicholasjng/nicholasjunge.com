@@ -84,7 +84,7 @@ Review the exported PDF for wrapping and confirm it remains one page. Commit bot
 
 Every push to `master` runs the checks, builds the site and applies `deploy/website` with Terraform (`.github/workflows/deploy.yml`).
 
-`deploy/iam` holds the GitHub OIDC roles and the Terraform state bucket. It is applied by hand with admin credentials, not by CI:
+`deploy/iam` holds the GitHub OIDC roles and the Terraform state bucket. Its state is kept in that same bucket. It is applied by hand with admin credentials, not by CI:
 
 ```sh
 cd deploy/iam

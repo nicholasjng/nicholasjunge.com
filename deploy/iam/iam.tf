@@ -61,18 +61,22 @@ resource "aws_iam_role_policy" "github_actions_assume_deploy" {
         Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/${local.role_name}"
       },
       {
-        Sid    = "TerraformState"
+        Sid      = "TerraformStateList"
+        Effect   = "Allow"
+        Action   = "s3:ListBucket"
+        Resource = "arn:aws:s3:::${local.state_bucket_name}"
+      },
+      # Only the website stack's state and lock file. This stack's own state
+      # shares the bucket, and CI must not be able to read or rewrite it.
+      {
+        Sid    = "TerraformStateObjects"
         Effect = "Allow"
         Action = [
-          "s3:ListBucket",
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject",
         ]
-        Resource = [
-          "arn:aws:s3:::${local.state_bucket_name}",
-          "arn:aws:s3:::${local.state_bucket_name}/*",
-        ]
+        Resource = "arn:aws:s3:::${local.state_bucket_name}/website/*"
       },
     ]
   })
