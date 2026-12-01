@@ -39,10 +39,16 @@ export async function getNotes(): Promise<NoteSummary[]> {
 }
 
 export function normalizeTag(tag: string): string {
-	return tag
-		.trim()
-		.toLowerCase()
-		.replace(/[\s_.:]+/g, '-');
+	return (
+		tag
+			.trim()
+			.toLowerCase()
+			// S3 decodes a literal "+" in a request path as a space, so a page at
+			// /tags/c++ can never be fetched. Spell the symbols out instead.
+			.replace(/\+/g, 'p')
+			.replace(/#/g, 'sharp')
+			.replace(/[\s_.:]+/g, '-')
+	);
 }
 
 export function formatDate(dateStr: string): string {
