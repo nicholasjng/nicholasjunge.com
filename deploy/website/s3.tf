@@ -7,6 +7,17 @@ resource "aws_s3_bucket" "site" {
   # able to take the bucket with it.
   lifecycle {
     prevent_destroy = true
+
+    # Run even when the object resource has zero instances.
+    precondition {
+      condition = (
+        contains(local.build_files, "index.html") &&
+        contains(local.build_files, "404.html") &&
+        contains(local.build_files, "_app/version.json") &&
+        length(fileset(local.build_dir, "_app/immutable/**/*.js")) > 0
+      )
+      error_message = "Missing or incomplete site build. Run npm run build before planning."
+    }
   }
 }
 

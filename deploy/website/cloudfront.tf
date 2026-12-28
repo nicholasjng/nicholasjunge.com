@@ -16,7 +16,7 @@ resource "aws_cloudfront_function" "www_redirect" {
   runtime = "cloudfront-js-2.0"
   comment = "301 redirect www.nicholasjunge.com → nicholasjunge.com"
   publish = true
-  code    = file("${path.module}/functions/www-redirect.js")
+  code    = join("\n", [file("${path.module}/functions/querystring.js"), file("${path.module}/functions/www-redirect.js")])
 }
 
 # ── CloudFront Function — extensionless path → prerendered .html ─────────────
@@ -26,7 +26,7 @@ resource "aws_cloudfront_function" "html_rewrite" {
   runtime = "cloudfront-js-2.0"
   comment = "Map /path to the prerendered /path.html object"
   publish = true
-  code    = file("${path.module}/functions/html-rewrite.js")
+  code    = join("\n", [file("${path.module}/functions/querystring.js"), file("${path.module}/functions/html-rewrite.js")])
 }
 
 # ── Security headers ──────────────────────────────────────────────────────────

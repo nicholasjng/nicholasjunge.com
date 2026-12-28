@@ -55,12 +55,9 @@ resource "aws_s3_object" "site_files" {
     "application/octet-stream"
   )
 
-  # .html: revalidate on every request
-  # _app/*: SvelteKit content-hashed assets, immutable for 1 year
-  # everything else: 1 hour
   cache_control = (
-    endswith(each.value, ".html") ? "public, max-age=0, must-revalidate" :
-    startswith(each.value, "_app/") ? "public, max-age=31536000, immutable" :
+    startswith(each.value, "_app/immutable/") ? "public, max-age=31536000, immutable" :
+    endswith(each.value, ".html") || basename(each.value) == "__data.json" || each.value == "_app/version.json" ? "public, max-age=0, must-revalidate" :
     "public, max-age=3600"
   )
 }

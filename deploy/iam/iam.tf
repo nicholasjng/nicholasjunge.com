@@ -11,8 +11,8 @@ resource "aws_iam_openid_connect_provider" "github" {
 }
 
 # ── GitHub Actions IAM role ───────────────────────────────────────────────────
-# Assumed by GitHub Actions via OIDC. Its only permission is to assume the
-# deploy role, which Terraform then does via the assume_role block in providers.tf.
+# Assumed by GitHub Actions via OIDC. It manages website state and
+# assumes the deploy role through providers.tf.
 
 data "aws_iam_policy_document" "github_actions_assume" {
   statement {
@@ -74,9 +74,17 @@ resource "aws_iam_role_policy" "github_actions_assume_deploy" {
         Action = [
           "s3:GetObject",
           "s3:PutObject",
-          "s3:DeleteObject",
         ]
-        Resource = "arn:aws:s3:::${local.state_bucket_name}/website/*"
+        Resource = [
+          "arn:aws:s3:::${local.state_bucket_name}/website/terraform.tfstate",
+          "arn:aws:s3:::${local.state_bucket_name}/website/terraform.tfstate.tflock",
+        ]
+      },
+      {
+        Sid      = "ReleaseWebsiteLock"
+        Effect   = "Allow"
+        Action   = "s3:DeleteObject"
+        Resource = "arn:aws:s3:::${local.state_bucket_name}/website/terraform.tfstate.tflock"
       },
     ]
   })
@@ -155,9 +163,7 @@ data "aws_iam_policy_document" "deploy_permissions" {
     resources = ["arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"]
   }
 
-  # Record mutations are limited to the records the website stack manages, so
-  # a leaked deploy credential cannot repoint MX/TXT records (mail, domain
-  # verification). "_*" covers the ACM validation CNAMEs.
+  # Separate website aliases from the ACM challenge CNAMEs.
   statement {
     sid       = "Route53Records"
     effect    = "Allow"
@@ -165,33 +171,63 @@ data "aws_iam_policy_document" "deploy_permissions" {
     resources = ["arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"]
 
     condition {
-      test     = "ForAllValues:StringLike"
+      test     = "ForAllValues:StringEquals"
       variable = "route53:ChangeResourceRecordSetsNormalizedRecordNames"
-      values   = [local.domain, "www.${local.domain}", "_*.${local.domain}"]
+      values   = [local.domain, "www.${local.domain}"]
     }
 
     condition {
       test     = "ForAllValues:StringEquals"
       variable = "route53:ChangeResourceRecordSetsRecordTypes"
-      values   = ["A", "AAAA", "CAA", "CNAME"]
+      values   = ["A", "AAAA", "CAA"]
+    }
+  }
+
+  statement {
+    sid       = "CertificateValidation"
+    effect    = "Allow"
+    actions   = ["route53:ChangeResourceRecordSets"]
+    resources = ["arn:aws:route53:::hostedzone/${data.aws_route53_zone.main.zone_id}"]
+
+    condition {
+      test     = "ForAllValues:StringLike"
+      variable = "route53:ChangeResourceRecordSetsNormalizedRecordNames"
+      values   = ["_????????????????????????????????.${local.domain}", "_????????????????????????????????.www.${local.domain}"]
+    }
+
+    condition {
+      test     = "ForAllValues:StringEquals"
+      variable = "route53:ChangeResourceRecordSetsRecordTypes"
+      values   = ["CNAME"]
     }
   }
 
   # ── ACM ───────────────────────────────────────────────────────────────────
-  # ACM ARNs are unknown until the certificate is created, so resource-level
-  # restriction is not practical here.
   statement {
-    sid    = "Acm"
-    effect = "Allow"
-    actions = [
-      "acm:RequestCertificate",
-      "acm:DescribeCertificate",
-      "acm:DeleteCertificate",
-      "acm:ListCertificates",
-      "acm:AddTagsToCertificate",
-      "acm:ListTagsForCertificate",
-    ]
+    sid       = "RequestSiteCertificate"
+    actions   = ["acm:RequestCertificate"]
     resources = ["*"]
+    condition {
+      test     = "ForAllValues:StringEquals"
+      variable = "acm:DomainNames"
+      values   = [local.domain, "www.${local.domain}"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/Site"
+      values   = [local.domain]
+    }
+  }
+
+  statement {
+    sid       = "ManageSiteCertificate"
+    actions   = ["acm:DescribeCertificate", "acm:DeleteCertificate", "acm:ListTagsForCertificate", "acm:AddTagsToCertificate"]
+    resources = ["arn:aws:acm:us-east-1:${data.aws_caller_identity.current.account_id}:certificate/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Site"
+      values   = [local.domain]
+    }
   }
 
   # ── S3 — website bucket (bucket-level) ────────────────────────────────────
@@ -246,23 +282,35 @@ data "aws_iam_policy_document" "deploy_permissions" {
   # caller's own credentials (the github-actions role in CI), not this role.
 
   # ── CloudFront ─────────────────────────────────────────────────────────────
-  # CloudFront resources do not support resource-level ARN restrictions for
-  # most control-plane actions per the AWS documentation.
   statement {
-    sid    = "CloudFrontDistributions"
-    effect = "Allow"
+    sid       = "CreateSiteDistribution"
+    actions   = ["cloudfront:CreateDistribution"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestTag/Site"
+      values   = [local.domain, "www.${local.domain}"]
+    }
+  }
+
+  statement {
+    sid = "SiteDistributions"
     actions = [
-      "cloudfront:CreateDistribution",
       "cloudfront:GetDistribution",
       "cloudfront:GetDistributionConfig",
       "cloudfront:UpdateDistribution",
       "cloudfront:DeleteDistribution",
-      "cloudfront:ListDistributions",
+      "cloudfront:CreateInvalidation",
+      "cloudfront:ListTagsForResource",
       "cloudfront:TagResource",
       "cloudfront:UntagResource",
-      "cloudfront:ListTagsForResource",
     ]
-    resources = ["*"]
+    resources = ["arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/Site"
+      values   = [local.domain, "www.${local.domain}"]
+    }
   }
 
   statement {
@@ -279,30 +327,28 @@ data "aws_iam_policy_document" "deploy_permissions" {
     resources = ["*"]
   }
 
+  # CreateFunction has no resource ARN. Only the two named functions
+  # below may subsequently be published, changed or deleted.
+  statement {
+    sid       = "CreateCloudFrontFunction"
+    actions   = ["cloudfront:CreateFunction"]
+    resources = ["*"]
+  }
+
   statement {
     sid    = "CloudFrontFunctions"
     effect = "Allow"
     actions = [
-      "cloudfront:CreateFunction",
       "cloudfront:UpdateFunction",
       "cloudfront:DeleteFunction",
       "cloudfront:GetFunction",
       "cloudfront:PublishFunction",
       "cloudfront:DescribeFunction",
-      "cloudfront:ListFunctions",
     ]
-    resources = ["*"]
-  }
-
-  # Used by the deploy workflow after terraform apply. A deploy that only
-  # changes object metadata (e.g. Content-Type) never reaches viewers
-  # otherwise: CloudFront revalidates by ETag, gets a 304 and keeps the old
-  # headers.
-  statement {
-    sid       = "CloudFrontInvalidation"
-    effect    = "Allow"
-    actions   = ["cloudfront:CreateInvalidation"]
-    resources = ["arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:distribution/*"]
+    resources = [
+      "arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:function/html-rewrite",
+      "arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:function/www-redirect",
+    ]
   }
 
   statement {

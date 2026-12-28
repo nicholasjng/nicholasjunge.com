@@ -1,13 +1,3 @@
-function serializeQuerystring(querystring) {
-	const params = [];
-	for (const key in querystring) {
-		const entry = querystring[key];
-		const values = entry.multiValue || [entry];
-		values.forEach((item) => params.push(item.value === '' ? key : key + '=' + item.value));
-	}
-	return params.length ? '?' + params.join('&') : '';
-}
-
 // adapter-static writes /notes as notes.html, but S3 only matches exact keys.
 // Without this, every extensionless path misses and falls through to the error page.
 async function handler(event) {
