@@ -344,6 +344,7 @@ data "aws_iam_policy_document" "deploy_permissions" {
       "cloudfront:GetFunction",
       "cloudfront:PublishFunction",
       "cloudfront:DescribeFunction",
+      "cloudfront:ListTagsForResource",
     ]
     resources = [
       "arn:aws:cloudfront::${data.aws_caller_identity.current.account_id}:function/html-rewrite",
