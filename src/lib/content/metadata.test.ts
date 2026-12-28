@@ -74,3 +74,16 @@ describe('latestModified', () => {
 		expect(latestModified([{ metadata: { title: 'C' } }])).toBeUndefined();
 	});
 });
+
+it.each([
+	{ draft: 'false' },
+	{ tags: 'math' },
+	{ tags: ['?'] },
+	{ tags: [1] },
+	{ image: 42 },
+	{ description: false },
+	{ cover: [] },
+	{ publishedOn: true }
+])('rejects invalid metadata %j', (fields) => {
+	expect(() => toMetadata('a.md', { title: 'Example', ...fields })).toThrow('a.md');
+});

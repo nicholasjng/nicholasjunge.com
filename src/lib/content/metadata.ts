@@ -1,3 +1,5 @@
+import { normalizeTag } from '../utils/notes';
+
 export interface BaseMetadata {
 	title: string;
 	publishedOn?: string;
@@ -9,7 +11,9 @@ export interface BaseMetadata {
 // strings so that the metadata serializes the same everywhere.
 function toIsoDate(path: string, key: string, value: unknown): string | undefined {
 	if (value === undefined || value === null || value === '') return undefined;
-	const date = new Date(value as string | Date);
+	if (typeof value !== 'string' && !(value instanceof Date))
+		throw new Error(path + ': "' + key + '" is not a date');
+	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) {
 		throw new Error(`${path}: "${key}" is not a date: ${String(value)}`);
 	}
@@ -41,9 +45,22 @@ export function toMetadata<M extends BaseMetadata>(
 	path: string,
 	frontmatter: Record<string, unknown>
 ): M {
-	if (typeof frontmatter.title !== 'string' || frontmatter.title === '') {
+	if (typeof frontmatter.title !== 'string' || frontmatter.title.trim() === '') {
 		throw new Error(`${path}: frontmatter needs a "title"`);
 	}
+
+	for (const key of ['description', 'image', 'cover']) {
+		if (frontmatter[key] !== undefined && typeof frontmatter[key] !== 'string')
+			throw new Error(path + ': expected a string for ' + key);
+	}
+	if (frontmatter.draft !== undefined && typeof frontmatter.draft !== 'boolean')
+		throw new Error(path + ': expected a boolean for draft');
+	const tags = frontmatter.tags;
+	if (
+		tags !== undefined &&
+		(!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string' || !normalizeTag(tag)))
+	)
+		throw new Error(path + ': invalid tags');
 
 	const publishedOn = toIsoDate(path, 'publishedOn', frontmatter.publishedOn);
 	const updatedOn = toIsoDate(path, 'updatedOn', frontmatter.updatedOn);

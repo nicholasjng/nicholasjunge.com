@@ -22,7 +22,7 @@ export function GET() {
 	const updated = latestModified(notes) ?? new Date(0).toISOString();
 
 	const entries = notes.map(({ slug, metadata }) => {
-		const url = `${SITE}/notes/${slug}`;
+		const url = `${SITE}/notes/${encodeURIComponent(slug)}`;
 		return `  <entry>
     <title>${escapeXml(metadata.title)}</title>
     <link href="${url}"/>

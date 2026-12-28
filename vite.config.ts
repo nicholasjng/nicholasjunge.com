@@ -42,7 +42,9 @@ export default defineConfig({
 			prerender: {
 				// No photography entries exist yet, so /photography/[slug] is
 				// unreachable by the crawler — warn instead of failing the build.
-				handleUnseenRoutes: 'warn'
+				handleUnseenRoutes: ({ routes, message }) => {
+					if (routes.some((route) => route !== '/photography/[slug]')) throw new Error(message);
+				}
 			}
 		})
 	],

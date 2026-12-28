@@ -7,7 +7,9 @@ describe('normalizeTag', () => {
 		['  Scientific Computing ', 'scientific-computing'],
 		['c++', 'cpp'],
 		['C#', 'csharp'],
-		['node.js', 'node-js']
+		['node.js', 'node-js'],
+		['math/logic?', 'math-logic'],
+		['A & B', 'a-b']
 	])('maps %j to %j', (tag, slug) => {
 		expect(normalizeTag(tag)).toBe(slug);
 	});

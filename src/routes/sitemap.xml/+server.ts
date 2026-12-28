@@ -25,9 +25,12 @@ export async function GET() {
 		{ path: '/' },
 		{ path: '/notes', lastmod: latestModified(notes) },
 		{ path: '/photography', lastmod: latestModified(photography) },
-		...notes.map((n) => ({ path: `/notes/${n.slug}`, lastmod: lastModified(n.metadata) })),
+		...notes.map((n) => ({
+			path: `/notes/${encodeURIComponent(n.slug)}`,
+			lastmod: lastModified(n.metadata)
+		})),
 		...photography.map((p) => ({
-			path: `/photography/${p.slug}`,
+			path: `/photography/${encodeURIComponent(p.slug)}`,
 			lastmod: lastModified(p.metadata)
 		})),
 		...[...tags].map((tag) => ({

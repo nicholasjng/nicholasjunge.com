@@ -41,7 +41,7 @@ function listEntries<M extends BaseMetadata>(
 		.sort((a, b) => {
 			// Undated entries sort last, the rest newest first. ISO strings in
 			// UTC compare the same way as the dates they stand for.
-			if (!a.metadata.publishedOn) return 1;
+			if (!a.metadata.publishedOn) return b.metadata.publishedOn ? 1 : 0;
 			if (!b.metadata.publishedOn) return -1;
 			return b.metadata.publishedOn.localeCompare(a.metadata.publishedOn);
 		});

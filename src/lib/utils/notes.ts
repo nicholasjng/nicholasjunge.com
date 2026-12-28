@@ -25,7 +25,8 @@ export function normalizeTag(tag: string): string {
 			// /tags/c++ can never be fetched. Spell the symbols out instead.
 			.replace(/\+/g, 'p')
 			.replace(/#/g, 'sharp')
-			.replace(/[\s_.:]+/g, '-')
+			.replace(/[^\p{L}\p{N}-]+/gu, '-')
+			.replace(/^-+|-+$/g, '')
 	);
 }
 
