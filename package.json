@@ -64,5 +64,8 @@
 	},
 	"imports": {
 		"#lib/*": "./src/lib/*"
+	},
+	"overrides": {
+		"katex": "$katex"
 	}
 }
