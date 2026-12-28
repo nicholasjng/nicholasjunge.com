@@ -35,7 +35,7 @@
 					<li>
 						<a
 							href={link.href}
-							class:active={isActive(link.route)}
+							class={{ active: isActive(link.route) }}
 							aria-current={isActive(link.route) ? 'page' : undefined}
 						>
 							{link.label}

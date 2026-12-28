@@ -23,7 +23,7 @@
 		<!-- Decorative: the title right below already names the entry. -->
 		<img class="cover" src={cover} alt="" />
 	{/if}
-	<span class="title" class:small>{title}</span>
+	<span class={['title', { small }]}>{title}</span>
 	{#if description}
 		<p class="description">{description}</p>
 	{/if}

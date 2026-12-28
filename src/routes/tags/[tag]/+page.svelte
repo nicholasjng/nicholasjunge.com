@@ -34,17 +34,15 @@
 {/if}
 
 {#if data.photography.length > 0}
-	<section class="photography" class:has-prev={data.notes.length > 0}>
+	<section class={['photography', { 'has-prev': data.notes.length > 0 }]}>
 		<h2>Photography</h2>
 		<ul class="timeline">
 			{#each data.photography as entry, i (entry.slug)}
-				{@const isFirst = i === 0}
-				{@const isLast = i === data.photography.length - 1}
 				<li>
 					{#if data.photography.length > 1}
-						{#if isFirst}
+						{#if i === 0}
 							<span class="thread thread--from-row"></span>
-						{:else if isLast}
+						{:else if i === data.photography.length - 1}
 							<span class="thread thread--to-row"></span>
 						{:else}
 							<span class="thread"></span>

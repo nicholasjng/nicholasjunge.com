@@ -19,7 +19,7 @@
 	);
 </script>
 
-<header class:flush>
+<header class={{ flush }}>
 	<h1>{title}</h1>
 
 	{#if tags.length > 0}

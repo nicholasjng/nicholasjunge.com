@@ -15,13 +15,17 @@
 		large optimization problems, and compilers. Most of my work is <a
 			href="https://github.com/nicholasjng"
 			target="_blank"
-			rel="external noopener noreferrer">open source</a
-		>.
+			rel="external noopener noreferrer"
+		>
+			open source
+		</a>.
 	</p>
 	<p>
 		Outside of my job, I like to be outdoors, often running or on the bike. I also write <a
-			href={resolve('notes')}>notes</a
+			href={resolve('notes')}
 		>
+			notes
+		</a>
 		and occasionally post some of my <a href={resolve('photography')}>photography</a>.
 	</p>
 	<p>
