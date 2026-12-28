@@ -30,6 +30,25 @@ jobs:
 
       - run: npm test
 
+      # The deploy workflow builds its own artifact after checks.
+      - if: github.event_name == 'pull_request'
+        run: npm run build
+
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check newly introduced dependencies for known vulnerabilities
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/dependency-graph/compare/$BASE...$HEAD_SHA" \
+            | jq -s -e 'add | map(select(.change_type == "added" and (.vulnerabilities | length > 0))) | debug | length == 0'
+        shell: bash
+
   terraform:
     runs-on: ubuntu-latest
     timeout-minutes: 10
