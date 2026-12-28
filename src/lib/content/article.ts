@@ -1,5 +1,5 @@
 import GithubSlugger from 'github-slugger';
-import type { Root as HtmlRoot } from 'hast';
+import type { Element, Root as HtmlRoot } from 'hast';
 import { toString } from 'hast-util-to-string';
 import type { Root } from 'mdast';
 import { visit } from 'unist-util-visit';
@@ -15,18 +15,8 @@ export function remarkEquations() {
 			if (numbers.has(id)) throw new Error('Duplicate equation: ' + id);
 			const number = numbers.size + 1;
 			numbers.set(id, number);
-			// remark-math stores its output code element in hChildren.
-			const code = node.data?.hChildren?.[0];
-			if (code?.type !== 'element') throw new Error('Missing equation content');
-			code.children = [
-				{ type: 'text', value: node.value.replace(label[0], '\\tag{' + number + '}') }
-			];
-			// rehype-katex replaces the entire pre element. Keep the ID on a wrapper.
-			node.data = {
-				hName: 'div',
-				hProperties: { id },
-				hChildren: [{ type: 'element', tagName: 'pre', properties: {}, children: [code] }]
-			};
+			node.value = node.value.replace(label[0], '\\tag{' + number + '}');
+			node.data = { hProperties: { id } };
 		});
 		visit(tree, 'link', (node) => {
 			if (!node.url.startsWith('#eq-')) return;
@@ -40,15 +30,18 @@ export function remarkEquations() {
 export function rehypeSections() {
 	return (tree: HtmlRoot) => {
 		const slugger = new GithubSlugger();
+		const headings = new Map<Element, string>();
 		const sections: { id: string; title: string }[] = [];
 		visit(tree, 'element', (node) => {
 			if (!/^h[1-6]$/.test(node.tagName) || node.properties.id) return;
 			const title = toString(node);
 			const id = 'section-' + slugger.slug(title);
-			node.properties.id = id;
+			headings.set(node, id);
+
 			if (node.tagName === 'h2') sections.push({ id, title });
 		});
 		if (sections.length < 3) return;
+		for (const [heading, id] of headings) heading.properties.id = id;
 		tree.children.unshift({
 			type: 'element',
 			tagName: 'details',

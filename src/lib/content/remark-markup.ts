@@ -215,6 +215,8 @@ export function remarkRenderMath() {
 			const display = node.type === 'math' || fence;
 			if (!inline && !display) return;
 
+			const id = node.type === 'math' ? node.data?.hProperties?.id : undefined;
+			const anchor = id ? ` id="${id}"` : '';
 			let html: string;
 			try {
 				html = katex.renderToString((node as Code).value, { displayMode: display });
@@ -224,7 +226,7 @@ export function remarkRenderMath() {
 			// The wrapper lets a wide formula scroll instead of widening the page.
 			parent.children[index] = {
 				type: 'html',
-				value: display ? `<div class="math-display">${html}</div>` : html
+				value: display ? `<div class="math-display"${anchor}>${html}</div>` : html
 			};
 			return [SKIP, index + 1];
 		});
